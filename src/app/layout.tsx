@@ -1,7 +1,10 @@
 import "./globals.css"
+import type { Metadata } from "next"
 import Navbar from "@/lib/components/navbar"
 import Footer from "@/lib/components/footer"
 import { LanguageProvider } from "@/lib/language-context"
+import { siteData } from "@/lib/site-data"
+import { getPharmacyStructuredData } from "@/lib/structured-data"
 
 import {
   Big_Shoulders,
@@ -29,11 +32,37 @@ const koreanFont = Noto_Sans_KR({
   weight: ["400", "500", "800"],
 })
 
-export const metadata = {
-  title: "Fort Lee Pharmacy & Surgicals",
-  description:
-    "A neighborhood pharmacy on Lemoine Avenue in Fort Lee, New Jersey."
+const siteTitle = `${siteData.name.en} · ${siteData.name.ko}`
+const siteDescription =
+  "Neighborhood pharmacy on Lemoine Avenue in Fort Lee, NJ with Korean and English service, walk-in vaccines and free delivery. 포트리 약국: 한국어 상담, 예약 없는 예방접종, 무료 배달."
+
+// Icons and the share image come from the file conventions in src/app:
+// icon.svg, apple-icon.png, favicon.ico and opengraph-image.jpg.
+export const metadata: Metadata = {
+  metadataBase: new URL(siteData.siteUrl),
+  title: {
+    default: siteTitle,
+    template: `%s | ${siteData.name.en}`,
+  },
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName: siteData.name.en,
+    title: siteTitle,
+    description: siteDescription,
+    locale: "en_US",
+    alternateLocale: ["ko_KR"],
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 }
+
+// Escape "<" so the JSON can never close the script tag early.
+const structuredData = JSON.stringify(getPharmacyStructuredData()).replace(
+  /</g,
+  "\\u003c",
+)
 
 export default function RootLayout({
   children,
@@ -46,6 +75,10 @@ export default function RootLayout({
       className={`${displayFont.variable} ${bodyFont.variable} ${koreanFont.variable}`}
     >
       <body className="min-h-screen flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: structuredData }}
+        />
         <a href="#main" className="skip-link">
           Skip to content · <span lang="ko">본문 바로가기</span>
         </a>

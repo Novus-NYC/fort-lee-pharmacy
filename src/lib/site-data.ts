@@ -77,6 +77,8 @@ export type SiteData = {
   mapEmbedUrl: string
   storefrontImage: string
   novusUrl: string
+  /** Canonical site address, used for metadata, sitemap and structured data. */
+  siteUrl: string
 }
 
 /** Searching the business name shows its Google listing, not just the street address. */
@@ -267,4 +269,6 @@ export const siteData: SiteData = {
   mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`,
   storefrontImage: "/storefront.webp",
   novusUrl: "https://novusnyc.org",
+  // Current Vercel address. Replace once the production domain is decided.
+  siteUrl: "https://fort-lee-pharmacy.vercel.app",
 }
