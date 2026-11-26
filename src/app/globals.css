@@ -163,8 +163,29 @@ a {
   pointer-events: none;
 }
 
+/* Scroll reveal (see lib/components/reveal.tsx). The attribute is only set
+   by JavaScript, and only on elements below the fold, so server-rendered
+   content is never dimmed. */
+[data-reveal] {
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+[data-reveal="pending"] {
+  opacity: 0.4;
+  transform: translateY(8px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  [data-reveal],
+  [data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
