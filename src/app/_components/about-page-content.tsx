@@ -25,7 +25,7 @@ export default function AboutPageContent() {
     },
     {
       label: isEnglish ? "Insurance" : "보험",
-      value: isEnglish ? "Medicare and Medicaid" : "메디케어와 메디케이드",
+      value: siteData.insurance[language],
     },
     {
       label: isEnglish ? "Payment" : "결제",
@@ -97,11 +97,9 @@ export default function AboutPageContent() {
                   ? `${siteData.name.en} is a neighborhood pharmacy on Lemoine Avenue, serving families in Korean and English.`
                   : "포트리 약국은 르무안 애비뉴에서 한국어와 영어로 이웃 가족과 함께하는 동네 약국입니다."}
               </p>
-              <p className="text-white/75">
-                {isEnglish
-                  ? "Placeholder: the owner’s story and why the pharmacy serves Korean and English speaking families."
-                  : "임시: 약사님의 이야기와 두 언어로 상담하는 이유를 넣어 주세요."}
-              </p>
+              {siteData.aboutStory && (
+                <p className="text-white/75">{siteData.aboutStory[language]}</p>
+              )}
             </div>
 
             <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 border-t-2 border-white/25">

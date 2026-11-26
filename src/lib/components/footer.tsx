@@ -168,12 +168,9 @@ export default function Footer() {
               >
                 {isEnglish ? "Phone" : "전화"}: {siteData.phone.display}
               </a>
-              <a
-                href={siteData.fax.href}
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
-              >
+              <span>
                 {isEnglish ? "Fax" : "팩스"}: {siteData.fax.display}
-              </a>
+              </span>
               <a
                 href={`mailto:${siteData.email}`}
                 className="break-all underline decoration-white/25 underline-offset-4 hover:text-white"

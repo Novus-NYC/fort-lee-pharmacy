@@ -19,6 +19,8 @@ export type Service = {
   name: BilingualText
   description: BilingualText
   badge?: BilingualText
+  /** Longer detail shown on the Services page. Omit until the client confirms it. */
+  details?: BilingualText
 }
 
 export type NavigationItem = {
@@ -38,12 +40,24 @@ export type Address = {
   postalCode: string
 }
 
+export type Review = {
+  /** First name and last initial, as shown on Google. */
+  author: string
+  /** Month and year, e.g. { en: "October 2026", ko: "2026년 10월" }. */
+  date: BilingualText
+  rating: 1 | 2 | 3 | 4 | 5
+  /** The review exactly as written, in its original language. */
+  quote: string
+  quoteLanguage: Language
+}
+
 export type SiteData = {
   name: BilingualText
   description: BilingualText
   footerDescription: BilingualText
   phone: ContactNumber
-  fax: ContactNumber
+  /** Fax is display-only: browsers and phones cannot open fax: links. */
+  fax: { display: string }
   email: string
   address: Address
   hours: BusinessHour[]
@@ -51,10 +65,23 @@ export type SiteData = {
   navigation: NavigationItem[]
   languages: BilingualText
   paymentMethods: BilingualText
+  insurance: BilingualText
+  /** Short facts for quick scanning, e.g. under the hero. */
+  quickFacts: BilingualText[]
+  /** Owner's story for the About page. Omit until the client provides it. */
+  aboutStory?: BilingualText
+  /** Real Google reviews only. The reviews section is hidden while empty. */
+  reviews: Review[]
+  googleRating?: { rating: number; count: number }
   mapUrl: string
+  mapEmbedUrl: string
   storefrontImage: string
   novusUrl: string
 }
+
+/** Searching the business name shows its Google listing, not just the street address. */
+const mapQuery =
+  "Fort Lee Pharmacy & Surgicals, 1562 Lemoine Ave, Fort Lee, NJ 07024"
 
 export const siteData: SiteData = {
   name: {
@@ -71,11 +98,10 @@ export const siteData: SiteData = {
   },
   phone: {
     display: "201-346-9202",
-    href: "tel:2013469202",
+    href: "tel:+12013469202",
   },
   fax: {
     display: "201-346-9212",
-    href: "fax:2013469212",
   },
   email: "fortleepharmacy@gmail.com",
   address: {
@@ -219,12 +245,26 @@ export const siteData: SiteData = {
     en: "Korean and English",
     ko: "한국어 및 영어",
   },
+  // Needs client confirmation (cash, other cards, HSA/FSA?).
   paymentMethods: {
     en: "Visa and Mastercard",
     ko: "Visa 및 Mastercard",
   },
-  mapUrl:
-    "https://www.google.com/maps/search/?api=1&query=1562+Lemoine+Avenue+Fort+Lee+NJ+07024",
+  // Needs client confirmation. The mentor suggested "Most insurance plans
+  // accepted, call to check yours" if the owner agrees.
+  insurance: {
+    en: "Medicare and Medicaid",
+    ko: "메디케어와 메디케이드",
+  },
+  quickFacts: [
+    { en: "Walk-in vaccines", ko: "예약 없는 예방접종" },
+    { en: "Free delivery", ko: "무료 배달" },
+    { en: "Korean and English", ko: "한국어 가능" },
+  ],
+  // Add real Google reviews here (with permission). Never invent reviews.
+  reviews: [],
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`,
+  mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`,
   storefrontImage: "/storefront.webp",
   novusUrl: "https://novusnyc.org",
 }

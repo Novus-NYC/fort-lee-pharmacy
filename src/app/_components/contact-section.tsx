@@ -25,17 +25,6 @@ function MessageForm({
   )
 }
 
-const addressQuery = [
-  siteData.address.street,
-  siteData.address.city,
-  siteData.address.state,
-  siteData.address.postalCode,
-].join(", ")
-
-const mapEmbedUrl = new URL("https://www.google.com/maps")
-mapEmbedUrl.searchParams.set("q", addressQuery)
-mapEmbedUrl.searchParams.set("output", "embed")
-
 
 export default function ContactSection({
   asForm = false,
@@ -198,7 +187,7 @@ export default function ContactSection({
                   ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
                   : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
               }
-              src={mapEmbedUrl.toString()}
+              src={siteData.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
