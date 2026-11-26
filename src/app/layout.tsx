@@ -9,10 +9,12 @@ import {
   Noto_Sans_KR,
 } from "next/font/google"
 
+// Variable font with the optical-size axis. globals.css pins opsz to 72,
+// which matches the former "Big Shoulders Display" family.
 const displayFont = Big_Shoulders({
   subsets: ["latin"],
   variable: "--font-big-shoulders",
-  weight: ["800", "900"],
+  axes: ["opsz"],
   adjustFontFallback: false,
 })
 
@@ -43,18 +45,6 @@ export default function RootLayout({
       lang="en"
       className={`${displayFont.variable} ${bodyFont.variable} ${koreanFont.variable}`}
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
           <Navbar />
