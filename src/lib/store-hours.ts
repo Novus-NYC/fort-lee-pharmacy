@@ -56,6 +56,9 @@ function toMinutes(time: string) {
   return parsed ? parsed.hour * 60 + Number(parsed.minute) : null
 }
 
+/** Non-breaking space, so a time like "9:00 AM" never wraps across lines. */
+const nbsp = " "
+
 /** Formats "18:00" as "6:00 PM" or "오후 6:00", without leading zeroes. */
 export function formatTime(time: string, language: Language) {
   const parsed = parseTime(time)
@@ -65,8 +68,8 @@ export function formatTime(time: string, language: Language) {
   const isMorning = parsed.hour < 12
 
   return language === "ko"
-    ? `${isMorning ? "오전" : "오후"} ${hour}:${parsed.minute}`
-    : `${hour}:${parsed.minute} ${isMorning ? "AM" : "PM"}`
+    ? `${isMorning ? "오전" : "오후"}${nbsp}${hour}:${parsed.minute}`
+    : `${hour}:${parsed.minute}${nbsp}${isMorning ? "AM" : "PM"}`
 }
 
 /** Formats a schedule row as "9:00 AM–6:00 PM", or "Closed" / "휴무". */

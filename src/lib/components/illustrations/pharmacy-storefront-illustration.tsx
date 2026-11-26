@@ -1,4 +1,16 @@
-export default function PharmacyStorefrontIllustration() {
+type PharmacyStorefrontIllustrationProps = {
+  /** Live store state, so the neon window sign never contradicts the real hours. */
+  status: "open" | "closed" | "unknown"
+  /** Text for the neon sign, e.g. "OPEN", "CLOSED" or "영업 종료". */
+  signLabel: string
+}
+
+export default function PharmacyStorefrontIllustration({
+  status,
+  signLabel,
+}: PharmacyStorefrontIllustrationProps) {
+  const isLit = status === "open"
+
   return (
     <svg
       className="block h-auto w-full"
@@ -46,31 +58,37 @@ export default function PharmacyStorefrontIllustration() {
         PHARMACY
       </text>
       <rect x="40" y="132" width="146" height="218" fill="#0B1226" stroke="#1b2750" strokeWidth="5" />
-      <rect x="58" y="146" width="108" height="96" rx="8" fill="none" stroke="#fff" strokeWidth="2.5" />
-      <text
-        x="112"
-        y="196"
-        fontSize="46"
-        fontWeight="900"
-        fill="#FF4D6D"
-        textAnchor="middle"
-        fontFamily="var(--font-korean)"
-        style={{ filter: "drop-shadow(0 0 4px currentColor)" }}
+      {/* Neon 약 / OPEN sign: lit when open, dimmed with CLOSED otherwise. */}
+      <g
+        opacity={isLit ? 1 : 0.45}
+        style={{ transition: "opacity 300ms ease-out" }}
       >
-        약
-      </text>
-      <text
-        x="112"
-        y="228"
-        fontSize="19"
-        fontWeight="700"
-        fill="#fff"
-        textAnchor="middle"
-        letterSpacing="2"
-        fontFamily="var(--font-body)"
-      >
-        OPEN
-      </text>
+        <rect x="58" y="146" width="108" height="96" rx="8" fill="none" stroke="#fff" strokeWidth="2.5" />
+        <text
+          x="112"
+          y="196"
+          fontSize="46"
+          fontWeight="900"
+          fill="#FF4D6D"
+          textAnchor="middle"
+          fontFamily="var(--font-korean)"
+          style={isLit ? { filter: "drop-shadow(0 0 4px currentColor)" } : undefined}
+        >
+          약
+        </text>
+        <text
+          x="112"
+          y="228"
+          fontSize={signLabel.length > 6 ? 15 : 19}
+          fontWeight="700"
+          fill="#fff"
+          textAnchor="middle"
+          letterSpacing={/[가-힣]/.test(signLabel) ? 0 : 2}
+          fontFamily="var(--font-body)"
+        >
+          {signLabel}
+        </text>
+      </g>
       <text
         x="112"
         y="266"

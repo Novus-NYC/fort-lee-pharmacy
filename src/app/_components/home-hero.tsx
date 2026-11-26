@@ -17,14 +17,10 @@ export default function HomeHero() {
   return (
     <section
       aria-labelledby="home-hero-heading"
-      className="mb-0 flex min-h-[calc(100svh-16px)] items-center bg-[var(--color-navy)] py-12 max-[820px]:min-h-0 max-[820px]:pt-[34px] max-[820px]:pb-[72px]"
+      className="bg-[var(--color-navy)] pb-14 pt-10 min-[821px]:pb-20 min-[821px]:pt-[86px]"
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] items-center gap-[44px] px-6 max-[820px]:grid-cols-1 max-[820px]:gap-0">
-        <div
-          style={{
-            fontFamily: "var(--font-body)",
-          }}
-        >
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] items-center gap-[44px] px-6 max-[820px]:grid-cols-1 max-[820px]:gap-8">
+        <div>
           <h1
             id="home-hero-heading"
             className="text-balance text-[clamp(36px,4.9vw,68px)] font-black leading-none"
@@ -39,9 +35,19 @@ export default function HomeHero() {
               : "우리 동네 약국, 우리말로 편하게."}
           </h1>
           <p className="mb-[22px] mt-[18px] max-w-[46ch] text-[18px] leading-[1.55] text-white">
-            {isEnglish
-              ? "Prescriptions, walk-in vaccines, and medical supplies with Korean and English service on Lemoine Avenue. 포트리 약국에 오신 것을 환영합니다."
-              : "처방전, 예방접종, 의료용품까지. 르무안 애비뉴에서 한국어와 영어로 모십니다. Welcome to Fort Lee Pharmacy."}
+            {isEnglish ? (
+              <>
+                Prescriptions, walk-in vaccines, and medical supplies with
+                Korean and English service on Lemoine Avenue.{" "}
+                <span lang="ko">포트리 약국에 오신 것을 환영합니다.</span>
+              </>
+            ) : (
+              <>
+                처방전, 예방접종, 의료용품까지. 르무안 애비뉴에서 한국어와
+                영어로 모십니다.{" "}
+                <span lang="en">Welcome to Fort Lee Pharmacy.</span>
+              </>
+            )}
           </p>
           <div className="flex flex-wrap gap-3 max-[420px]:flex-col">
             <a
@@ -58,46 +64,50 @@ export default function HomeHero() {
               {isEnglish ? "Visit or message us" : "방문 · 문의"}
             </Link>
           </div>
+
+          {/* Quick facts: live status first, since hours are what phone visitors check. */}
+          <p
+            role="status"
+            className="mt-6 flex items-start gap-2 text-[16px] font-semibold text-white"
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full ${
+                statusText.state === "open"
+                  ? "bg-green-400"
+                  : statusText.state === "closed"
+                    ? "bg-[var(--color-coral)]"
+                    : "bg-white/40"
+              }`}
+            />
+            {statusText.summary}
+          </p>
+          <ul className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] font-semibold text-white/85">
+            {siteData.quickFacts.map((fact) => (
+              <li key={fact.en} className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="text-[var(--color-yellow)]">
+                  ✓
+                </span>
+                {fact[language]}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <figure className="relative mx-auto mt-5 w-full max-w-[420px] rotate-[1.5deg] max-[820px]:mt-5 lg:-translate-y-6 lg:justify-self-end">
-          <PharmacyStorefrontIllustration />
-
+        <figure className="relative mx-auto w-[60%] max-w-[460px] rotate-[1.5deg] min-[821px]:w-full">
+          {/* Neon light spilling from the window; dims with the sign when closed. */}
           <div
-            className="absolute right-[-20px] top-[34%] z-10 grid w-28 justify-items-center gap-0.5 rounded-md border-2 border-white/95 bg-[#070d24] px-2 py-2 text-center shadow-[0_0_14px_#ff4d6d40]"
-            role="status"
-            aria-label={statusText.summary}
-          >
-            <span className="absolute -top-[55px] left-[14px] h-[54px] w-0.5 origin-bottom rotate-[48deg] bg-white/90" />
-            <span className="absolute -top-[55px] right-[14px] h-[54px] w-0.5 origin-bottom rotate-[-48deg] bg-white/90" />
-            <span className="absolute -top-[42px] left-1/2 h-[9px] w-[9px] -translate-x-1/2 rounded-full bg-[#cfd4e0] shadow-inner" />
-            <span
-              className={`font-[var(--font-korean)] text-2xl font-black leading-none text-[#FF4D6D] ${
-                storeStatus?.isOpen === false ? "opacity-40" : ""
-              }`}
-              style={{
-                textShadow:
-                  storeStatus?.isOpen === false ? "none" : "0 0 8px #FF4D6D99",
-              }}
-            >
-              약
-            </span>
-            <span
-              className={`mt-1 border-t-2 pt-1 text-base font-bold leading-none tracking-[0.14em] ${
-                storeStatus?.isOpen
-                  ? "border-[var(--color-yellow)] text-white"
-                  : "border-white/40 text-white/70"
-              }`}
-            >
-              {statusText.label}
-            </span>
-            <span className="text-[12px] leading-tight text-white/90">
-              {statusText.detail || statusText.headline}
-            </span>
-          </div>
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 inset-y-[-12%] -z-10 bg-[radial-gradient(closest-side,rgba(255,77,109,0.26),rgba(30,63,168,0.2)_55%,transparent)] blur-2xl transition-opacity duration-300"
+            style={{ opacity: statusText.state === "open" ? 1 : 0.4 }}
+          />
+          <PharmacyStorefrontIllustration
+            status={statusText.state}
+            signLabel={statusText.state === "unknown" ? "" : statusText.label}
+          />
 
           <span
-            className="absolute -bottom-[-10px] left-[-18px] z-10 rotate-[-3deg] rounded-[4px] bg-[var(--color-coral)] px-[14px] py-[1px] text-[22px] font-black text-[var(--color-navy)] shadow-[0_0_22px_#ff4d6d88,4px_4px_0_#0a1230]"
+            className="absolute bottom-[10px] left-[-18px] z-10 rotate-[-3deg] rounded-[4px] bg-[var(--color-coral)] px-[10px] py-[1px] text-[16px] font-black text-[var(--color-navy)] shadow-[0_0_22px_#ff4d6d88,4px_4px_0_#0a1230] md:px-[14px] md:text-[22px] lg:text-[26px]"
             style={{
               fontFamily: isEnglish
                 ? "var(--font-display)"
