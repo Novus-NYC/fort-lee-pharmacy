@@ -19,7 +19,6 @@ export type Service = {
   name: BilingualText
   description: BilingualText
   badge?: BilingualText
-  /** Longer detail shown on the Services page. Omit until the client confirms it. */
   details?: BilingualText
 }
 
@@ -263,12 +262,35 @@ export const siteData: SiteData = {
     { en: "Free delivery", ko: "무료 배달" },
     { en: "Korean and English", ko: "한국어 가능" },
   ],
-  // Add real Google reviews here (with permission). Never invent reviews.
-  reviews: [],
+  reviews: [
+    {
+      author: "Larry T.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote:
+        "Treated ALWAYS like we are their most important customer... (not just a 'number'). Pharmacist Miss Lee, is a 12 out of 10. Personalized, attentive, caring customer service...at its B E S T !!!",
+      quoteLanguage: "en",
+    },
+    {
+      author: "Peter K.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote: "항상 친절하고 전문적인 지식으로 잘 설명하고 정말 감사합니다",
+      quoteLanguage: "ko",
+    },
+    {
+      author: "Mimi J.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote:
+        "여기 약국직원들 너무 다 친절하세여!!! 일루오세요!! 여기 없는게 없습니다 🩷",
+      quoteLanguage: "ko",
+    },
+  ],
+  googleRating: { rating: 4.9, count: 34 },
   mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`,
   mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`,
   storefrontImage: "/storefront.webp",
   novusUrl: "https://novusnyc.org",
-  // Current Vercel address. Replace once the production domain is decided.
   siteUrl: "https://fort-lee-pharmacy.vercel.app",
 }
