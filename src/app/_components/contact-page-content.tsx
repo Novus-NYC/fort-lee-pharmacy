@@ -72,13 +72,11 @@ export default function ContactPageContent() {
         </div>
       </header>
 
-      <div className="overflow-x-clip">
-        <ContactSection asForm />
-      </div>
+      <ContactSection asForm />
 
       <section
         aria-labelledby="contact-faq-heading"
-        className="bg-[var(--color-paper)] py-11 text-[var(--color-navy)] shadow-[0_0_0_100vmax_var(--color-paper)] [clip-path:inset(0_-100vmax)]"
+        className="bg-[var(--color-paper)] py-11 text-[var(--color-navy)]"
       >
         <div className="mx-auto max-w-[1120px] px-[22px]">
           <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-navy)]/70">

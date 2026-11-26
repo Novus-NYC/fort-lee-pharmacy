@@ -143,10 +143,8 @@ a {
   transform: none;
 }
 
-.site-nav {
-  position: relative;
-}
-
+/* Awning scallops under the navbar. The navbar's own `sticky` class is its
+   positioning context; do not add `position` here or it stops sticking. */
 .site-nav::after {
   position: absolute;
   top: 100%;

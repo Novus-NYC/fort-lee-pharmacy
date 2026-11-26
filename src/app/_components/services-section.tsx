@@ -34,7 +34,7 @@ export default function ServicesSection() {
       ref={sectionRef}
       id="home-services"
       aria-labelledby="home-services-heading"
-      className="-mx-6 bg-[#1E3FA8] px-6 py-11 text-white shadow-[0_0_0_100vmax_#1E3FA8] [clip-path:inset(0_-100vmax)]"
+      className="bg-[#1E3FA8] py-11 text-white"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
         <div className="mb-[22px]">

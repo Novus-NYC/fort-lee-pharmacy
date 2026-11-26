@@ -31,7 +31,7 @@ export default function ServicesPageContent() {
 
       <section
         aria-label={isEnglish ? "Pharmacy services" : "약국 서비스"}
-        className="mt-6 w-full bg-[var(--color-blue)] py-11 text-white shadow-[0_0_0_100vmax(var(--color-blue))] [clip-path:inset(0_-100vmax)]"
+        className="mt-6 w-full bg-[var(--color-blue)] py-11 text-white"
       >
         <div className="mx-auto max-w-[1120px] px-[22px]">
           <div className="mb-5">
@@ -107,7 +107,7 @@ export default function ServicesPageContent() {
         </div>
       </section>
 
-      <section className="-mx-6 bg-[var(--color-paper)] px-6 py-[50px] text-[var(--color-navy)] shadow-[0_0_0_100vmax_var(--color-paper)] [clip-path:inset(0_-100vmax)]">
+      <section className="bg-[var(--color-paper)] py-[50px] text-[var(--color-navy)]">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-[22px]">
           <h2
             className="text-[clamp(28px,4vw,52px)] font-extrabold leading-tight"

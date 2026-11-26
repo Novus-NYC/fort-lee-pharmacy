@@ -42,7 +42,7 @@ export default function ContactSection({
     <section
       id={sectionId}
       aria-labelledby={headingId}
-      className="-mx-6 bg-[var(--color-blue)] px-6 py-11 text-white shadow-[0_0_0_100vmax_var(--color-blue)] [clip-path:inset(0_-100vmax)]"
+      className="bg-[var(--color-blue)] py-11 text-white"
     >
       <div className="mx-auto grid max-w-[1120px] grid-cols-[1fr_1.15fr] items-start gap-x-10 gap-y-6 px-[22px] max-[820px]:grid-cols-1">
         <div className="min-w-0">

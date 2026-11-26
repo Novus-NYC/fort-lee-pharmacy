@@ -116,7 +116,7 @@ export default function AboutPageContent() {
         </div>
       </section>
 
-      <section className="bg-[var(--color-blue)] py-11 text-white shadow-[0_0_0_100vmax_var(--color-blue)] [clip-path:inset(0_-100vmax)]">
+      <section className="bg-[var(--color-blue)] py-11 text-white">
         <div className="mx-auto grid max-w-[1120px] grid-cols-[0.9fr_1.1fr] items-center gap-10 px-[22px] max-[820px]:grid-cols-1 max-[820px]:gap-8">
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">

@@ -158,7 +158,7 @@ export default function InfoBanner() {
   return (
     <section
       aria-labelledby="info-banner-heading"
-      className="-mx-6 border-t-[3px] border-[#1E3FA8] bg-[#F3EFE6] px-6 py-11 text-[#0A1230] shadow-[0_0_0_100vmax_#F3EFE6] [clip-path:inset(0_-100vmax)]"
+      className="border-t-[3px] border-[#1E3FA8] bg-[#F3EFE6] py-11 text-[#0A1230]"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
         <p className="mb-2 flex items-center gap-3 text-sm font-semibold text-[#0A1230]/75">
