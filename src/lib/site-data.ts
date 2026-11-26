@@ -48,6 +48,11 @@ export type Review = {
   /** The review exactly as written, in its original language. */
   quote: string
   quoteLanguage: Language
+  /**
+   * A faithful translation into the other language, written and checked by
+   * a person (never machine-translated live). Shown on request, labelled.
+   */
+  translation?: string
 }
 
 export type SiteData = {
@@ -270,6 +275,8 @@ export const siteData: SiteData = {
       quote:
         "Treated ALWAYS like we are their most important customer... (not just a 'number'). Pharmacist Miss Lee, is a 12 out of 10. Personalized, attentive, caring customer service...at its B E S T !!!",
       quoteLanguage: "en",
+      translation:
+        "항상 저희를 가장 중요한 고객처럼 대해 주십니다... ('번호'가 아니라요). 이 약사님은 10점 만점에 12점입니다. 세심하고 친절한 정성 어린 서비스... 최고입니다!!!",
     },
     {
       author: "Peter K.",
@@ -277,6 +284,8 @@ export const siteData: SiteData = {
       rating: 5,
       quote: "항상 친절하고 전문적인 지식으로 잘 설명하고 정말 감사합니다",
       quoteLanguage: "ko",
+      translation:
+        "Always kind, and explains everything clearly with expert knowledge. Thank you so much.",
     },
     {
       author: "Mimi J.",
@@ -285,6 +294,7 @@ export const siteData: SiteData = {
       quote:
         "여기 약국직원들 너무 다 친절하세여!!! 일루오세요!! 여기 없는게 없습니다 🩷",
       quoteLanguage: "ko",
+      translation: "The staff here are all so kind!!! Come here!! They have everything 🩷",
     },
   ],
   googleRating: { rating: 4.9, count: 34 },

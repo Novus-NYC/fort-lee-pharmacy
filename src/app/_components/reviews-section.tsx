@@ -1,14 +1,59 @@
 "use client"
 
+import { useState } from "react"
 import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
-import { siteData } from "@/lib/site-data"
+import { siteData, type Language, type Review } from "@/lib/site-data"
+
+const translationCopy = {
+  en: { show: "See translation", hide: "Hide translation", from: "Translated from Korean" },
+  ko: { show: "번역 보기", hide: "번역 숨기기", from: "영어에서 번역" },
+} as const
+
+function ReviewTranslation({
+  review,
+  language,
+  id,
+}: {
+  review: Review
+  language: Language
+  id: string
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  if (!review.translation || review.quoteLanguage === language) return null
+
+  const text = translationCopy[language]
+
+  return (
+    <div className="px-5 pb-4">
+      <button
+        type="button"
+        className="inline-flex min-h-6 items-center text-[15px] font-bold text-[#1E3FA8] underline decoration-2 underline-offset-4 hover:decoration-[#1E3FA8]/40"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        {isOpen ? text.hide : text.show}
+      </button>
+      <div
+        id={id}
+        hidden={!isOpen}
+        className="mt-1 border-l-[3px] border-[#1E3FA8]/40 pl-3"
+      >
+        <p className="text-[13px] font-bold text-[#5b6070]">{text.from}</p>
+        <p lang={language} className="mt-1 text-[17px] leading-relaxed">
+          {review.translation}
+        </p>
+      </div>
+    </div>
+  )
+}
 
 export default function ReviewsSection() {
   const { language } = useLanguage()
   const { reviews, googleRating } = siteData
 
-  // Only real, permitted reviews are shown. Hide the section until there are some.
   if (reviews.length === 0) return null
 
   const isEnglish = language === "en"
@@ -68,10 +113,16 @@ export default function ReviewsSection() {
 
               <blockquote
                 lang={review.quoteLanguage}
-                className="m-0 px-5 pb-[18px] pt-[10px] text-[18px] leading-relaxed"
+                className="m-0 px-5 pb-[10px] pt-[10px] text-[18px] leading-relaxed"
               >
                 “{review.quote}”
               </blockquote>
+
+              <ReviewTranslation
+                review={review}
+                language={language}
+                id={`review-${index}-translation`}
+              />
 
               <div className="mt-auto flex items-center justify-between border-t-2 border-dashed border-[#0A1230]/30 px-5 py-[10px]">
                 <span
