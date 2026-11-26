@@ -1,171 +1,207 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import PharmacyLogo from "@/lib/components/pharmacy-logo"
+import PhoneIcon from "@/lib/components/icons/phone-icon"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
+const copy = {
+  en: {
+    mainNav: "Main",
+    call: "Call",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    otherLanguage: { label: "한국어", lang: "ko" },
+  },
+  ko: {
+    mainNav: "주 메뉴",
+    call: "전화",
+    openMenu: "메뉴 열기",
+    closeMenu: "메뉴 닫기",
+    otherLanguage: { label: "English", lang: "en" },
+  },
+} as const
+
+/** "Fort Lee Pharmacy & Surgicals" → ["Fort Lee Pharmacy", "& Surgicals"]. */
+function splitBusinessName(name: string) {
+  const [first, ...rest] = name.split(" & ")
+  return rest.length ? [first, `& ${rest.join(" & ")}`] : [name]
+}
+
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
   const { language, toggleLanguage } = useLanguage()
-  const languageLabel = language === "en" ? "한국어" : "English"
+  const text = copy[language]
+
+  // The menu remembers the page it was opened on, so it closes by itself
+  // whenever the page changes (a link, the back button, anything).
+  const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null)
+  const menuOpen = menuOpenedOn === pathname
+
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null)
+
+  const closeMenu = () => setMenuOpenedOn(null)
+  const isActive = (href: string) => pathname === href
 
   useEffect(() => {
-    const closeMenuOnEscape = (event: KeyboardEvent) => {
+    if (!menuOpen) return
+
+    // While the overlay covers the page, the page behind it can't be
+    // scrolled, clicked or tabbed into.
+    const pageRegions = [
+      document.getElementById("main"),
+      document.querySelector("body > footer, footer"),
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement)
+
+    document.body.style.overflow = "hidden"
+    pageRegions.forEach((element) => (element.inert = true))
+    firstMenuLinkRef.current?.focus()
+
+    const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMenuOpen(false)
+        setMenuOpenedOn(null)
+        toggleButtonRef.current?.focus()
       }
     }
-
-    document.addEventListener("keydown", closeMenuOnEscape)
-    document.body.style.overflow = menuOpen ? "hidden" : ""
+    document.addEventListener("keydown", closeOnEscape)
 
     return () => {
-      document.removeEventListener("keydown", closeMenuOnEscape)
       document.body.style.overflow = ""
+      pageRegions.forEach((element) => (element.inert = false))
+      document.removeEventListener("keydown", closeOnEscape)
     }
   }, [menuOpen])
 
-  const closeMenu = () => setMenuOpen(false)
-  const isActive = (href: string) => pathname === href
-
   return (
-    <nav className="site-nav sticky top-0 z-50 border-b border-white/20 bg-[var(--color-blue)] text-white">
-      <div className="mx-auto flex min-h-[var(--nav-height)] max-w-[var(--content-width)] items-center gap-1 px-3 sm:gap-3 sm:px-6">
+    <header className="site-nav sticky top-0 z-50 border-b border-white/20 bg-[var(--color-blue)] text-white">
+      <div className="mx-auto flex min-h-[var(--nav-height)] max-w-[var(--content-width)] items-center gap-1.5 px-3 sm:gap-3 sm:px-6">
         <Link
           href="/"
-          className="mr-auto flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.5rem)] no-underline"
+          aria-label={`${siteData.name.ko} ${siteData.name.en}`}
+          className="mr-auto flex min-w-0 flex-1 items-center gap-2 no-underline"
           onClick={closeMenu}
         >
-          <span className="flex h-[clamp(30px,9vw,38px)] w-[clamp(30px,9vw,38px)] shrink-0 [&>svg]:h-full [&>svg]:w-full">
+          <span className="flex h-9 w-9 shrink-0 sm:h-[38px] sm:w-[38px] [&>svg]:h-full [&>svg]:w-full">
             <PharmacyLogo size={38} />
           </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[clamp(0.72rem,3.8vw,1rem)] font-bold leading-tight">
+          <span className="min-w-0 leading-tight">
+            <span lang="ko" className="block whitespace-nowrap text-[15px] font-bold sm:text-base">
               {siteData.name.ko}
             </span>
-            <span className="block truncate text-[clamp(0.5rem,2.5vw,0.6875rem)] text-white/80">
-              {siteData.name.en}
+            {/* Wraps only between "Fort Lee Pharmacy" and "& Surgicals" on
+                phones. Hidden below 360px, where it cannot fit legibly. */}
+            <span lang="en" className="block text-[13px] text-white/85 max-[359px]:hidden">
+              {splitBusinessName(siteData.name.en).map((part, index) => (
+                <Fragment key={part}>
+                  {/* The space sits between the spans so the line can break there. */}
+                  {index > 0 && " "}
+                  <span className="whitespace-nowrap">{part}</span>
+                </Fragment>
+              ))}
             </span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-5 text-[15px] font-semibold md:flex">
-          {siteData.navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`border-b-2 py-2 ${
-                isActive(item.href)
-                  ? "border-[var(--color-yellow)]"
-                  : "border-transparent hover:border-[var(--color-yellow)]"
-              }`}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              {item.label[language]}
-            </Link>
-          ))}
-        </div>
+        <nav aria-label={text.mainNav} className="hidden md:block">
+          <ul className="flex items-center gap-5 text-[15px] font-semibold">
+            {siteData.navigation.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`block border-b-2 py-2 ${
+                    isActive(item.href)
+                      ? "border-[var(--color-yellow)]"
+                      : "border-transparent hover:border-[var(--color-yellow)]"
+                  }`}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                >
+                  {item.label[language]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <button
           type="button"
-          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-[var(--radius-small)] border border-white/55 bg-transparent px-2 text-[clamp(0.65rem,2.8vw,0.8125rem)] font-bold sm:min-h-9 sm:px-3"
+          lang={text.otherLanguage.lang}
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-small)] border border-white/55 bg-transparent px-2.5 text-sm font-bold hover:bg-white/10"
           onClick={toggleLanguage}
-          aria-label={`Switch language to ${language === "en" ? "Korean" : "English"}`}
         >
-          {languageLabel}
+          {text.otherLanguage.label}
         </button>
 
+        {/* Icon only on narrow phones (the hero's "Call the pharmacy" button
+            sits right below), "Call" from 400px, the full number on desktop. */}
         <a
           href={siteData.phone.href}
-          className="hidden min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-4 text-[15px] font-bold text-[var(--color-navy)] no-underline hover:brightness-95 md:inline-flex"
+          aria-label={`${text.call} ${siteData.phone.display}`}
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-2.5 text-[15px] font-bold text-[var(--color-navy)] no-underline hover:brightness-95 min-[400px]:px-3 md:px-4"
         >
-          <Image
-            src="/phone-icon.svg"
-            alt=""
-            width={14}
-            height={14}
-            className="h-3.5 w-3.5 shrink-0 object-contain"
-          />
-          {siteData.phone.display}
-        </a>
-
-        <a
-          href={siteData.phone.href}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-2 text-sm font-bold text-[var(--color-navy)] no-underline hover:brightness-95 md:hidden"
-          aria-label={`Call ${siteData.phone}`}
-        >
-          <Image
-            src="/phone-icon.svg"
-            alt=""
-            width={14}
-            height={14}
-            className="h-3.5 w-3.5 shrink-0 object-contain"
-          />
-          <span>Call</span>
+          <PhoneIcon />
+          <span className="hidden min-[400px]:inline md:hidden">{text.call}</span>
+          <span className="hidden md:inline">{siteData.phone.display}</span>
         </a>
 
         <button
+          ref={toggleButtonRef}
           type="button"
-          className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius-small)] border border-white/60 bg-transparent text-xl md:hidden"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-small)] border border-white/60 bg-transparent hover:bg-white/10 md:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((isOpen) => !isOpen)}
+          aria-label={menuOpen ? text.closeMenu : text.openMenu}
+          onClick={() => setMenuOpenedOn(menuOpen ? null : pathname)}
         >
-          <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
+            {menuOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
         </button>
       </div>
 
-      <div
+      {/* Mobile menu: an overlay under the awning that covers the page.
+          Language and Call stay in the bar above, so they are not repeated. */}
+      <nav
         id="mobile-navigation"
+        aria-label={text.mainNav}
         hidden={!menuOpen}
-        className="border-t border-white/20 bg-[var(--color-navy)] px-6 py-5 md:hidden"
+        className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-height)+1px)] overflow-y-auto bg-[var(--color-navy)] px-6 pb-10 pt-8 md:hidden"
       >
-        <div className="mx-auto flex max-w-[var(--content-width)] flex-col gap-3 text-lg font-semibold">
-          {siteData.navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`border-b py-3 ${
-                isActive(item.href)
-                  ? "border-[var(--color-yellow)]"
-                  : "border-white/20"
-              }`}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              onClick={closeMenu}
-            >
-              {item.label[language]}
-            </Link>
+        <ul className="mx-auto flex max-w-[var(--content-width)] flex-col">
+          {siteData.navigation.map((item, index) => (
+            <li key={item.href}>
+              <Link
+                ref={index === 0 ? firstMenuLinkRef : undefined}
+                href={item.href}
+                className={`flex min-h-14 items-center border-b-2 text-2xl font-bold ${
+                  isActive(item.href)
+                    ? "border-[var(--color-yellow)] text-[var(--color-yellow)]"
+                    : "border-white/15"
+                }`}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                onClick={closeMenu}
+              >
+                {item.label[language]}
+              </Link>
+            </li>
           ))}
-          <button
-            type="button"
-            className="inline-flex min-h-9 items-center gap-2 self-start rounded-[var(--radius-small)] border border-white/60 px-3 text-sm"
-            onClick={toggleLanguage}
-            aria-label={`Switch language to ${language === "en" ? "Korean" : "English"}`}
-          >
-            {languageLabel}
-          </button>
-          <a
-            href={siteData.phone.href}
-            className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-small)] bg-[var(--color-yellow)] px-4 text-base font-bold text-[var(--color-navy)] no-underline"
-            onClick={closeMenu}
-          >
-            <Image
-              src="/phone-icon.svg"
-              alt=""
-              width={14}
-              height={14}
-              className="h-3.5 w-3.5 shrink-0 object-contain"
-            />
-            Call
-          </a>
-        </div>
-      </div>
-    </nav>
+        </ul>
+      </nav>
+    </header>
   )
 }
