@@ -5,17 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
-
-function formatTime(time: string | null, language: "en" | "ko") {
-  if (time === null) {
-    return language === "en" ? "Closed" : "휴무"
-  }
-
-  const [hourText, minute] = time.split(":")
-  const hour = Number(hourText) % 12 || 12
-
-  return `${hour}:${minute}`
-}
+import { formatHoursRange } from "@/lib/store-hours"
 
 export default function AboutPageContent() {
   const { language } = useLanguage()
@@ -172,12 +162,7 @@ export default function AboutPageContent() {
                 >
                   <dt>{businessHour.label[language]}</dt>
                   <dd className="m-0 text-right">
-                    {businessHour.opensAt && businessHour.closesAt
-                      ? `${formatTime(businessHour.opensAt, language)}–${formatTime(
-                          businessHour.closesAt,
-                          language,
-                        )}`
-                      : formatTime(null, language)}
+                    {formatHoursRange(businessHour, language)}
                   </dd>
                 </div>
               ))}

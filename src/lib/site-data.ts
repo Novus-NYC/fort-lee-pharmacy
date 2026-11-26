@@ -3,6 +3,8 @@ export type BilingualText = {
   ko: string
 }
 
+export type Language = keyof BilingualText
+
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export type BusinessHour = {
@@ -54,7 +56,7 @@ export type SiteData = {
   novusUrl: string
 }
 
-export const siteData = {
+export const siteData: SiteData = {
   name: {
     en: "Fort Lee Pharmacy & Surgicals",
     ko: "포트리 약국",
@@ -225,4 +227,4 @@ export const siteData = {
     "https://www.google.com/maps/search/?api=1&query=1562+Lemoine+Avenue+Fort+Lee+NJ+07024",
   storefrontImage: "/storefront.webp",
   novusUrl: "https://novusnyc.org",
-} satisfies SiteData
+}

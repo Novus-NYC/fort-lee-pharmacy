@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
+import { formatHoursRange } from "@/lib/store-hours"
 
 function MessageForm({
   asForm,
@@ -35,16 +36,6 @@ const mapEmbedUrl = new URL("https://www.google.com/maps")
 mapEmbedUrl.searchParams.set("q", addressQuery)
 mapEmbedUrl.searchParams.set("output", "embed")
 
-function formatHours(time: string, language: "en" | "ko") {
-  const [hourText, minute] = time.split(":")
-  const hourValue = Number(hourText)
-  const period = hourValue >= 12 ? "PM" : "AM"
-  const hour = hourValue % 12 || 12
-
-  return language === "en"
-    ? `${hour}:${minute} ${period}`
-    : `${period === "AM" ? "오전" : "오후"} ${hour}:${minute}`
-}
 
 export default function ContactSection({
   asForm = false,
@@ -110,11 +101,7 @@ export default function ContactSection({
               >
                 <dt>{hours.label[language]}</dt>
                 <dd className="m-0 text-right">
-                  {hours.opensAt && hours.closesAt
-                    ? `${formatHours(hours.opensAt, language)}–${formatHours(hours.closesAt, language)}`
-                    : isEnglish
-                      ? "Closed"
-                      : "휴무"}
+                  {formatHoursRange(hours, language)}
                 </dd>
               </div>
             ))}

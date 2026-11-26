@@ -1,8 +1,9 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState } from "react"
+import type { Language } from "@/lib/site-data"
 
-export type Language = "en" | "ko"
+export type { Language }
 
 type LanguageContextValue = {
   language: Language

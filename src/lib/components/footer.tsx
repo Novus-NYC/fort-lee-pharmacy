@@ -6,28 +6,7 @@ import PhoneIcon from "@/lib/components/icons/phone-icon"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { siteData } from "@/lib/site-data"
 import { useLanguage } from "@/lib/language-context"
-
-const weekdayNames = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  ko: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
-}
-
-function formatTime(time: string, language: "en" | "ko") {
-  const match = time.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/)
-  if (!match) return time
-
-  const [, hourText, minute, period] = match
-  const hour = period
-    ? (Number(hourText) % 12) + (period === "PM" ? 12 : 0)
-    : Number(hourText)
-
-  if (language === "ko") {
-    const period = hour < 12 ? "오전" : "오후"
-    return `${period} ${hour % 12 || 12}:${minute}`
-  }
-
-  return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`
-}
+import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
 
 function FooterColumn({
   title,
@@ -50,37 +29,7 @@ export default function Footer() {
   const { language } = useLanguage()
   const hoursStatus = useStoreHoursStatus()
   const isEnglish = language === "en"
-  const hoursMessage = hoursStatus
-    ? hoursStatus.isOpen
-      ? isEnglish
-        ? `Open now · Until ${formatTime(hoursStatus.closingTime, language)}`
-        : `영업 중 · ${formatTime(hoursStatus.closingTime, language)}까지`
-      : hoursStatus.nextOpeningTime
-        ? isEnglish
-          ? `Closed now · Opens ${
-              hoursStatus.nextOpeningDay === "today"
-                ? "today"
-                : hoursStatus.nextOpeningDay === "tomorrow"
-                  ? "tomorrow"
-                  : hoursStatus.nextOpeningDay === null
-                    ? ""
-                    : weekdayNames.en[hoursStatus.nextOpeningDay]
-            } at ${formatTime(hoursStatus.nextOpeningTime, language)}`
-          : `영업 종료 · ${
-              hoursStatus.nextOpeningDay === "today"
-                ? "오늘"
-                : hoursStatus.nextOpeningDay === "tomorrow"
-                  ? "내일"
-                  : hoursStatus.nextOpeningDay === null
-                    ? ""
-                    : weekdayNames.ko[hoursStatus.nextOpeningDay]
-            } ${formatTime(hoursStatus.nextOpeningTime, language)} 오픈`
-        : isEnglish
-          ? "Closed now"
-          : "영업 종료"
-    : isEnglish
-      ? "Checking hours"
-      : "영업시간 확인 중"
+  const hoursMessage = describeStoreStatus(hoursStatus, language).summary
 
   const columnTitles = isEnglish
     ? { visit: "Visit", hours: "Hours", contact: "Contact", explore: "Explore" }
@@ -181,40 +130,33 @@ export default function Footer() {
 
           <FooterColumn title={columnTitles.hours}>
             <dl className="text-sm">
-              {siteData.hours.map((hour) => (
-                <div
-                  key={hour.label.en}
-                  className="flex justify-between gap-3 border-b border-white/15 py-2 first:pt-0 last:border-b-0"
-                >
-                  <dt
-                    className={
-                      hoursStatus?.todayScheduleLabel?.en === hour.label.en
-                        ? "text-[#3df0dc]"
-                        : "text-white/75"
-                    }
+              {siteData.hours.map((hour) => {
+                const isToday =
+                  hoursStatus !== null && hour.days.includes(hoursStatus.today)
+
+                return (
+                  <div
+                    key={hour.label.en}
+                    className="flex justify-between gap-3 border-b border-white/15 py-2 first:pt-0 last:border-b-0"
                   >
-                    {hour.label[language]}
-                    {hoursStatus?.todayScheduleLabel?.en === hour.label.en && (
-                      <span className="ml-1 font-normal">
-                        · {isEnglish ? "today" : "오늘"}
-                      </span>
-                    )}
-                  </dt>
-                  <dd
-                    className={`m-0 text-right font-semibold ${
-                      hoursStatus?.todayScheduleLabel?.en === hour.label.en
-                        ? "text-[#3df0dc]"
-                        : "text-white/90"
-                    }`}
-                  >
-                    {hour.opensAt && hour.closesAt
-                      ? `${formatTime(hour.opensAt, language)}–${formatTime(hour.closesAt, language)}`
-                      : isEnglish
-                        ? "Closed"
-                        : "휴무"}
-                  </dd>
-                </div>
-              ))}
+                    <dt className={isToday ? "text-[#3df0dc]" : "text-white/75"}>
+                      {hour.label[language]}
+                      {isToday && (
+                        <span className="ml-1 font-normal">
+                          · {isEnglish ? "today" : "오늘"}
+                        </span>
+                      )}
+                    </dt>
+                    <dd
+                      className={`m-0 text-right font-semibold ${
+                        isToday ? "text-[#3df0dc]" : "text-white/90"
+                      }`}
+                    >
+                      {formatHoursRange(hour, language)}
+                    </dd>
+                  </div>
+                )
+              })}
             </dl>
           </FooterColumn>
 
