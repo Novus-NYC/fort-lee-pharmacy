@@ -1,45 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
 export default function ReviewsSection() {
   const { language } = useLanguage()
-  const sectionRef = useRef<HTMLElement>(null)
-  const revealTimerRef = useRef<number | null>(null)
-  const [isVisible, setIsVisible] = useState(false)
-  const [isRevealing, setIsRevealing] = useState(false)
   const { reviews, googleRating } = siteData
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-
-        setIsVisible(true)
-        setIsRevealing(true)
-        observer.disconnect()
-        revealTimerRef.current = window.setTimeout(
-          () => setIsRevealing(false),
-          1800,
-        )
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
-    )
-
-    observer.observe(section)
-
-    return () => {
-      observer.disconnect()
-      if (revealTimerRef.current !== null) {
-        window.clearTimeout(revealTimerRef.current)
-      }
-    }
-  }, [])
 
   // Only real, permitted reviews are shown. Hide the section until there are some.
   if (reviews.length === 0) return null
@@ -48,7 +15,6 @@ export default function ReviewsSection() {
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby="reviews-heading"
       className="bg-[var(--color-navy)] px-0 py-11 text-white"
     >
@@ -78,16 +44,11 @@ export default function ReviewsSection() {
 
         <div className="grid grid-cols-1 gap-[18px] max-[820px]:grid-cols-1 min-[821px]:grid-cols-3">
           {reviews.map((review, index) => (
-            <article
+            <Reveal
+              as="article"
               key={`${review.author}-${review.date.en}`}
-              className={`flex min-w-0 flex-col overflow-hidden rounded-[6px] bg-[var(--color-paper)] text-[var(--color-navy)] transition-[opacity,transform] duration-500 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-                isVisible
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-[14px] opacity-0"
-              } ${isVisible ? "hover:-translate-y-1.5" : ""}`}
-              style={{
-                transitionDelay: isRevealing ? `${index * 70}ms` : "0ms",
-              }}
+              index={index}
+              className="flex min-w-0 flex-col overflow-hidden rounded-[6px] bg-[var(--color-paper)] text-[var(--color-navy)]"
             >
               <div className="flex items-center justify-between gap-2 bg-[var(--color-red)] px-4 py-[10px] text-sm font-bold text-white">
                 <span lang="ko">{siteData.name.ko}</span>
@@ -132,7 +93,7 @@ export default function ReviewsSection() {
                   className="h-6 w-[90px] bg-[repeating-linear-gradient(90deg,#0A1230_0_2px,transparent_2px_4px,#0A1230_4px_5px,transparent_5px_8px)]"
                 />
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>

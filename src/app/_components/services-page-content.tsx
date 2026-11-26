@@ -46,15 +46,19 @@ export default function ServicesPageContent() {
             {siteData.services.map((service) => (
               <article
                 key={service.id}
-                className="group/card flex h-full min-w-0 flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[var(--color-navy)] p-[18px] transition-transform duration-300 hover:-translate-y-1"
+                id={service.id}
+                className="flex h-full min-w-0 scroll-mt-28 flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[var(--color-navy)] p-[18px]"
               >
-                {/* label / title / description: 6px apart, no min-heights */}
+                {/* Homepage cards link here: /pages/services#<service id>. */}
                 <div className="grid gap-1.5">
-                  <span className="text-[17px] font-extrabold text-[#8FD3FF]">
+                  <span
+                    lang={isEnglish ? "ko" : "en"}
+                    className="text-[17px] font-extrabold text-[#8FD3FF]"
+                  >
                     {service.name[isEnglish ? "ko" : "en"]}
                   </span>
                   <h2
-                    className={`m-0 text-[32px] font-extrabold transition-transform duration-300 group-hover/card:translate-x-[6px] ${
+                    className={`m-0 text-[32px] font-extrabold ${
                       isEnglish ? "leading-[1.05]" : "leading-[1.2]"
                     }`}
                     style={{
@@ -62,12 +66,12 @@ export default function ServicesPageContent() {
                     }}
                   >
                     {service.name[language]}
-                    {service.badge && (
-                      <span className="ml-[10px] inline-block rounded-full bg-white px-[9px] py-[3px] align-middle text-xs font-bold leading-normal text-[var(--color-blue)]">
-                        {service.badge[language]}
-                      </span>
-                    )}
                   </h2>
+                  {service.badge && (
+                    <span className="inline-flex w-fit rounded-full bg-white px-[9px] py-[3px] text-xs font-bold leading-normal text-[var(--color-blue)]">
+                      {service.badge[language]}
+                    </span>
+                  )}
                   <p className="m-0 max-w-[52ch] text-[17px] leading-[1.55]">
                     {service.description[language]}
                   </p>

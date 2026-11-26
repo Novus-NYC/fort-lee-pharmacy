@@ -1,85 +1,57 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
+import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
 export default function ServicesSection() {
   const { language } = useLanguage()
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
   const isEnglish = language === "en"
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.12 },
-    )
-
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [])
+  const otherLanguage = isEnglish ? "ko" : "en"
 
   return (
     <section
-      ref={sectionRef}
       id="home-services"
       aria-labelledby="home-services-heading"
       className="bg-[#1E3FA8] py-11 text-white"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
-        <div className="mb-[22px]">
-          <p className="mb-[14px] flex items-center gap-3 text-sm font-semibold text-white/75">
-            <span aria-hidden="true" className="h-[2px] w-8 bg-white/70" />
-            {isEnglish ? "서비스" : "Services"}
-          </p>
-          <h2
-            id="home-services-heading"
-            className="mb-6 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish
-              ? "Everything for your family’s health"
-              : "온 가족의 건강을 한곳에서"}
-          </h2>
-          <Link
-            href="/pages/services"
-            className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#FFD23F] px-5 py-[11px] text-[15px] font-bold text-[#0A1230] no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD23F]"
-          >
-            {isEnglish ? "See all services" : "서비스 전체 보기"}
-          </Link>
-        </div>
+        <p className="mb-[14px] flex items-center gap-3 text-sm font-semibold text-white/75">
+          <span aria-hidden="true" className="h-[2px] w-8 bg-white/70" />
+          {isEnglish ? "서비스" : "Services"}
+        </p>
+        <h2
+          id="home-services-heading"
+          className="mb-6 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
+          style={{
+            fontFamily: isEnglish
+              ? "var(--font-display)"
+              : "var(--font-korean)",
+          }}
+        >
+          {isEnglish
+            ? "Everything for your family’s health"
+            : "온 가족의 건강을 한곳에서"}
+        </h2>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Two columns on phones (names only), more detail from 640px up. */}
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {siteData.services.map((service, index) => (
-            <article
-              key={service.id}
-              className={`min-w-0 rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[#0A1230] p-[18px] transition-[opacity,transform,background-color] duration-500 hover:bg-[#111a38] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-                isVisible
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
-              style={{ transitionDelay: `${index * 70}ms` }}
-            >
-              <div className="min-w-0">
-                <span className="mb-2 block text-[15px] font-extrabold text-[#8FD3FF]">
-                  {service.name[isEnglish ? "ko" : "en"]}
+            <Reveal as="li" key={service.id} index={index} className="min-w-0">
+              <Link
+                href={`/pages/services#${service.id}`}
+                className="group flex h-full flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[#0A1230] p-3.5 no-underline transition-colors hover:bg-[#111a38] sm:p-[18px]"
+              >
+                <span
+                  lang={otherLanguage}
+                  className="mb-1.5 block text-[13px] font-extrabold text-[#8FD3FF] sm:mb-2 sm:text-[15px]"
+                >
+                  {service.name[otherLanguage]}
                 </span>
                 <h3
-                  className="text-[30px] font-extrabold leading-[1.05]"
+                  className="text-[21px] font-extrabold leading-[1.1] sm:text-[30px] sm:leading-[1.05]"
                   style={{
                     fontFamily: isEnglish
                       ? "var(--font-display)"
@@ -87,19 +59,29 @@ export default function ServicesSection() {
                   }}
                 >
                   {service.name[language]}
-                  {service.badge && (
-                    <span className="ml-2 inline-flex align-middle rounded-full bg-white px-[9px] py-[3px] text-xs font-bold leading-tight text-[#1E3FA8]">
-                      {service.badge[language]}
-                    </span>
-                  )}
                 </h3>
-              </div>
-              <p className="mb-0 mt-3 max-w-[52ch] text-base leading-relaxed">
-                {service.description[language]}
-              </p>
-            </article>
+                {service.badge && (
+                  <span className="mt-2 inline-flex w-fit rounded-full bg-white px-[9px] py-[3px] text-xs font-bold leading-tight text-[#1E3FA8]">
+                    {service.badge[language]}
+                  </span>
+                )}
+                <p className="mb-0 mt-3 hidden max-w-[52ch] text-base leading-relaxed sm:block">
+                  {service.description[language]}
+                </p>
+                <span className="mt-auto flex pt-3 text-[#8FD3FF]">
+                  <ArrowRightIcon className="h-6 w-6 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
+                </span>
+              </Link>
+            </Reveal>
           ))}
-        </div>
+        </ul>
+
+        <Link
+          href="/pages/services"
+          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#FFD23F] px-5 py-[11px] text-[15px] font-bold text-[#0A1230] no-underline transition-transform hover:-translate-y-0.5"
+        >
+          {isEnglish ? "See all services" : "서비스 전체 보기"}
+        </Link>
       </div>
     </section>
   )

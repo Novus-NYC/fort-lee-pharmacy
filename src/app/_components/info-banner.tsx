@@ -258,17 +258,19 @@ export default function InfoBanner() {
               const isActive = stage <= activeStage
 
               return (
+                // Every step stays fully readable; only the top border and the
+                // number fill in as the walker reaches each step.
                 <li
                   key={step.title.en}
-                  className={`border-t-2 pt-3 transition-[opacity,border-color] duration-500 motion-reduce:opacity-100 motion-reduce:transition-none ${
-                    isActive
-                      ? "border-[#9B3B35] opacity-100"
-                      : "border-[#0A1230]/15 opacity-[.35]"
+                  className={`border-t-2 pt-3 transition-[border-color] duration-500 motion-reduce:transition-none ${
+                    isActive ? "border-[#9B3B35]" : "border-[#0A1230]/20"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="mb-2 inline-grid h-[30px] w-[30px] place-items-center rounded-full bg-[#9B3B35] text-base font-extrabold text-white"
+                    className={`mb-2 inline-grid h-[30px] w-[30px] place-items-center rounded-full border-2 border-[#9B3B35] text-base font-extrabold transition-colors duration-500 motion-reduce:transition-none ${
+                      isActive ? "bg-[#9B3B35] text-white" : "bg-transparent text-[#9B3B35]"
+                    }`}
                   >
                     {stage}
                   </span>
@@ -316,8 +318,11 @@ export default function InfoBanner() {
         @media (prefers-reduced-motion: reduce) {
           [data-info-journey] li {
             border-top-color: #9b3b35 !important;
-            opacity: 1 !important;
-            transition: none !important;
+          }
+
+          [data-info-journey] li > span {
+            background-color: #9b3b35 !important;
+            color: #fff !important;
           }
         }
       `}</style>
