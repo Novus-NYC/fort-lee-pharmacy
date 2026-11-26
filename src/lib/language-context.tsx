@@ -1,9 +1,16 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+} from "react"
 import type { Language } from "@/lib/site-data"
 
 export type { Language }
+
+const storageKey = "flp-language"
 
 type LanguageContextValue = {
   language: Language
@@ -14,18 +21,66 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(
   undefined,
 )
 
+/*
+ * The visitor's language lives in localStorage so it survives page changes,
+ * reloads and new tabs. `memoryLanguage` keeps the toggle working when
+ * storage is unavailable (private mode, blocked storage).
+ */
+let memoryLanguage: Language = "en"
+const listeners = new Set<() => void>()
+
+function readSavedLanguage(): Language | null {
+  try {
+    const saved = window.localStorage.getItem(storageKey)
+    return saved === "en" || saved === "ko" ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function getSnapshot(): Language {
+  return readSavedLanguage() ?? memoryLanguage
+}
+
+// Pages are prerendered in English, so the server and hydration render use it.
+function getServerSnapshot(): Language {
+  return "en"
+}
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange)
+  // Keeps other open tabs in sync.
+  window.addEventListener("storage", onChange)
+
+  return () => {
+    listeners.delete(onChange)
+    window.removeEventListener("storage", onChange)
+  }
+}
+
+function setStoredLanguage(language: Language) {
+  memoryLanguage = language
+  try {
+    window.localStorage.setItem(storageKey, language)
+  } catch {
+    // Storage unavailable: memoryLanguage still applies for this visit.
+  }
+  listeners.forEach((listener) => listener())
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en")
+  const language = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  )
 
   useEffect(() => {
-    document.documentElement.lang = language === "en" ? "en" : "ko"
-    document.body.classList.toggle("ko", language === "ko")
+    document.documentElement.lang = language
   }, [language])
 
   const toggleLanguage = () => {
-    setLanguage((currentLanguage) =>
-      currentLanguage === "en" ? "ko" : "en",
-    )
+    setStoredLanguage(language === "en" ? "ko" : "en")
   }
 
   return (

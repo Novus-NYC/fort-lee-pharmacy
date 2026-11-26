@@ -46,9 +46,16 @@ export default function RootLayout({
       className={`${displayFont.variable} ${bodyFont.variable} ${koreanFont.variable}`}
     >
       <body className="min-h-screen flex flex-col">
+        <a href="#main" className="skip-link">
+          Skip to content · <span lang="ko">본문 바로가기</span>
+        </a>
         <LanguageProvider>
           <Navbar />
-          <main className="min-w-0 w-full flex-1">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="min-w-0 w-full flex-1 focus:outline-none"
+          >
             {children}
           </main>
           <Footer />

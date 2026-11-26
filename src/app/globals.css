@@ -83,11 +83,18 @@ h3 {
   line-height: 1.05;
 }
 
-body.ko h1,
-body.ko h2,
-body.ko h3 {
+h1:lang(ko),
+h2:lang(ko),
+h3:lang(ko) {
   font-family: var(--font-korean);
   line-height: 1.2;
+}
+
+/* Korean is read in word chunks: only wrap at spaces, never mid-word.
+   Applies to the whole page in Korean mode and to any lang="ko" phrase. */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -109,9 +116,31 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Two-tone ring: a navy inner ring fills the offset gap, a yellow outer
+   ring sits outside it. One of the two always contrasts with the
+   background, whether it is navy, blue, paper or white. */
 :focus-visible {
   outline: 3px solid var(--color-yellow);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-navy);
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--color-yellow);
+  color: var(--color-navy);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .site-nav {
