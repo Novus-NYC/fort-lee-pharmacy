@@ -72,7 +72,7 @@ export default function ContactPageContent() {
         </div>
       </header>
 
-      <ContactSection asForm />
+      <ContactSection hideHeading />
 
       <section
         aria-labelledby="contact-faq-heading"
