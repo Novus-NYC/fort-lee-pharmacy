@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import SectionLabel from "@/lib/components/section-label"
 import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
 import { siteData, type Language, type Review } from "@/lib/site-data"
@@ -64,10 +65,7 @@ export default function ReviewsSection() {
       className="bg-[var(--color-navy)] px-0 py-11 text-white"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
-        <p className="mb-2 flex items-center gap-3 text-sm font-semibold text-white/75">
-          <span aria-hidden="true" className="h-[2px] w-9 bg-white/80" />
-          {isEnglish ? "고객 후기" : "Reviews"}
-        </p>
+        <SectionLabel text={{ en: "Reviews", ko: "고객 후기" }} />
         <h2
           id="reviews-heading"
           className="mb-4 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"

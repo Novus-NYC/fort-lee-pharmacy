@@ -8,7 +8,7 @@ import { siteData } from "@/lib/site-data"
 import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
 
 const fieldClass =
-  "min-h-12 w-full rounded-[8px] border-2 border-[var(--color-navy)] bg-white px-3 py-[10px] text-base font-normal text-[#0b1220] focus:border-[var(--color-blue)] focus:outline-none focus:ring-[3px] focus:ring-[var(--color-blue)]/20 aria-[invalid=true]:border-[#9B3B35]"
+  "min-h-12 w-full rounded-[8px] border-2 border-[var(--color-navy)] bg-white px-3 py-[10px] text-base font-normal text-[#0b1220] focus:border-[var(--color-blue)] focus:outline-none focus:ring-[3px] focus:ring-[var(--color-blue)]/20 aria-[invalid=true]:border-[var(--color-alert)]"
 
 function PinIcon() {
   return (
@@ -70,7 +70,7 @@ export default function ContactSection({
       <label htmlFor={props.id} className="text-[14px] font-bold">
         {isEnglish ? en : ko}
         {props.required && (
-          <span aria-hidden="true" className="text-[#9B3B35]">
+          <span aria-hidden="true" className="text-[var(--color-alert)]">
             {" "}*
           </span>
         )}
@@ -81,7 +81,7 @@ export default function ContactSection({
   const error = (field: ContactField) => {
     const message = form.errorFor(field)
     return message ? (
-      <p id={form.errorId(field)} className="text-[14px] font-semibold text-[#9B3B35]">
+      <p id={form.errorId(field)} className="text-[14px] font-semibold text-[var(--color-alert)]">
         {message}
       </p>
     ) : null
@@ -258,7 +258,7 @@ export default function ContactSection({
                   <p
                     className={
                       form.status === "invalid"
-                        ? "text-[#9B3B35]"
+                        ? "text-[var(--color-alert)]"
                         : form.status === "sent"
                           ? "text-[#1f6b3a]"
                           : "text-[var(--color-navy)]"

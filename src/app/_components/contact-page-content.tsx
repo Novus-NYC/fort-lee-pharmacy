@@ -1,6 +1,7 @@
 "use client"
 
 import ContactSection from "@/app/_components/contact-section"
+import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
 
 const quickAnswers = [
@@ -54,10 +55,7 @@ export default function ContactPageContent() {
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-            <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-            {isEnglish ? "문의" : "Contact"}
-          </p>
+          <SectionLabel text={{ en: "Contact", ko: "문의" }} />
           <h1
             id="contact-page-heading"
             className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
@@ -79,10 +77,7 @@ export default function ContactPageContent() {
         className="bg-[var(--color-paper)] py-11 text-[var(--color-navy)]"
       >
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-navy)]/70">
-            <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-            {isEnglish ? "자주 묻는 질문" : "FAQ"}
-          </p>
+          <SectionLabel text={{ en: "FAQ", ko: "자주 묻는 질문" }} tone="dark" />
           <h2
             id="contact-faq-heading"
             className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"

@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
+import SectionLabel from "@/lib/components/section-label"
 import Image from "next/image"
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
@@ -49,10 +50,7 @@ export default function AboutPageContent() {
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-            <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-            {isEnglish ? "소개" : "About"}
-          </p>
+          <SectionLabel text={{ en: "About", ko: "소개" }} />
           <h1
             className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
             style={{
@@ -119,10 +117,7 @@ export default function AboutPageContent() {
       <section className="bg-[var(--color-blue)] py-11 text-white">
         <div className="mx-auto grid max-w-[1120px] grid-cols-[0.9fr_1.1fr] items-center gap-10 px-[22px] max-[820px]:grid-cols-1 max-[820px]:gap-8">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-              <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-              {isEnglish ? "영업시간" : "Hours"}
-            </p>
+            <SectionLabel text={{ en: "Hours", ko: "영업시간" }} />
             <h2
               className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
               style={{

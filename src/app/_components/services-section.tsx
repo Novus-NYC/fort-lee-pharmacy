@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import SectionLabel from "@/lib/components/section-label"
 import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
@@ -18,10 +19,7 @@ export default function ServicesSection() {
       className="bg-[#1E3FA8] py-11 text-white"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
-        <p className="mb-[14px] flex items-center gap-3 text-sm font-semibold text-white/75">
-          <span aria-hidden="true" className="h-[2px] w-8 bg-white/70" />
-          {isEnglish ? "서비스" : "Services"}
-        </p>
+        <SectionLabel text={{ en: "Services", ko: "서비스" }} />
         <h2
           id="home-services-heading"
           className="mb-6 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"

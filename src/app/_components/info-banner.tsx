@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
 
 type Step = {
@@ -161,10 +162,7 @@ export default function InfoBanner() {
       className="border-t-[3px] border-[#1E3FA8] bg-[#F3EFE6] py-11 text-[#0A1230]"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
-        <p className="mb-2 flex items-center gap-3 text-sm font-semibold text-[#0A1230]/75">
-          <span aria-hidden="true" className="h-[3px] w-9 bg-[#0A1230]" />
-          {language === "en" ? "처음 오셨나요?" : "New to us?"}
-        </p>
+        <SectionLabel text={{ en: "New to us?", ko: "처음 오셨나요?" }} tone="dark" />
         <h2
           id="info-banner-heading"
           className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"

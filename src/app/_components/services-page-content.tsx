@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
@@ -12,10 +13,7 @@ export default function ServicesPageContent() {
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-            <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-            {isEnglish ? "서비스" : "Services"}
-          </p>
+          <SectionLabel text={{ en: "Services", ko: "서비스" }} />
           <h1
             className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
             style={{
@@ -125,9 +123,10 @@ export default function ServicesPageContent() {
               ? "Moving your prescriptions to us?"
               : "처방전을 옮기고 싶으신가요?"}
           </h2>
+          {/* Yellow = clickable. A navy edge keeps it defined on the cream background. */}
           <Link
-            href="/#contact-home"
-            className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[var(--color-red)] px-4 py-2 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)]"
+            href="/pages/contact"
+            className="inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-[var(--color-navy)] bg-[var(--color-yellow)] px-5 py-2 text-[15px] font-bold text-[var(--color-navy)] no-underline transition-transform hover:-translate-y-0.5"
           >
             {isEnglish ? "Message the pharmacy" : "약국에 문의하기"}
           </Link>

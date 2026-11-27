@@ -7,7 +7,11 @@
   --color-blue: #1e3fa8;
   --color-yellow: #ffd23f;
   --color-coral: #ff4d6d;
+  /* Accent roles: yellow = clickable, red = brand marks (the Rx sign),
+     coral/alert = status and warnings, light blue = highlights. */
   --color-red: #9b3b35;
+  /* Warning text (form errors). Coral family, 4.98:1 on paper. */
+  --color-alert: #c2264b;
   --color-paper: #f3efe6;
   --color-footer: #060b20;
   --color-white: #ffffff;
