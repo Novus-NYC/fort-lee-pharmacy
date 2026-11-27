@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useLanguage } from "@/lib/language-context"
 import { useContactForm, contactFormCopy, type ContactField } from "@/lib/hooks/use-contact-form"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
@@ -41,7 +41,28 @@ export default function ContactSection({
   const form = useContactForm(formId, language)
   const hoursStatus = useStoreHoursStatus()
   const statusText = describeStoreStatus(hoursStatus, language)
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const [mapRequested, setMapRequested] = useState(false)
   const [mapLoaded, setMapLoaded] = useState(false)
+
+  // Load the map when its box comes within 300px of the screen.
+  useEffect(() => {
+    const box = mapBoxRef.current
+    if (!box) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMapRequested(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "300px 0px" },
+    )
+
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
 
   const label = (field: ContactField, en: string, ko: string) => {
     const props = form.fieldProps(field)
@@ -266,8 +287,13 @@ export default function ContactSection({
             </a>
           </div>
           {/* The pin and address show until the map has loaded, so the box
-              never looks empty or broken. */}
-          <div className="relative h-[380px] min-h-[300px] overflow-hidden rounded-[12px] bg-[var(--color-paper)] text-[var(--color-navy)] max-[820px]:h-[340px]">
+              never looks empty or broken. The iframe is only created once the
+              box nears the screen (after React is running), so its load event
+              is never missed. */}
+          <div
+            ref={mapBoxRef}
+            className="relative h-[380px] min-h-[300px] overflow-hidden rounded-[12px] bg-[var(--color-paper)] text-[var(--color-navy)] max-[820px]:h-[340px]"
+          >
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#f3efe6_0_14px,#ece6da_14px_28px)] p-6 text-center">
               <PinIcon />
               <p className="font-bold">{siteData.name[language]}</p>
@@ -276,21 +302,22 @@ export default function ContactSection({
                 {siteData.address.state} {siteData.address.postalCode}
               </p>
             </div>
-            <iframe
-              title={
-                isEnglish
-                  ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
-                  : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
-              }
-              src={siteData.mapEmbedUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              onLoad={() => setMapLoaded(true)}
-              className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
-                mapLoaded ? "opacity-100" : "opacity-0"
-              }`}
-            />
+            {mapRequested && (
+              <iframe
+                title={
+                  isEnglish
+                    ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
+                    : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
+                }
+                src={siteData.mapEmbedUrl}
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                onLoad={() => setMapLoaded(true)}
+                className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                  mapLoaded ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
           </div>
         </div>
       </div>
