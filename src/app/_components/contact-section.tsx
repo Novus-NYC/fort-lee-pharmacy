@@ -45,6 +45,9 @@ export default function ContactSection({
   const mapBoxRef = useRef<HTMLDivElement>(null)
   const [mapRequested, setMapRequested] = useState(false)
   const [mapLoaded, setMapLoaded] = useState(false)
+  // With the section headline hidden (Contact page), subheadings move up a
+  // level so the page goes h1 then h2, with no skipped level.
+  const Subheading = hideHeading ? "h2" : "h3"
 
   // Load the map when its box comes within 300px of the screen.
   useEffect(() => {
@@ -197,7 +200,7 @@ export default function ContactSection({
               are needed. */}
           <form noValidate onSubmit={form.handleSubmit} className="grid gap-[14px]">
             <div>
-              <h3
+              <Subheading
                 className="mb-1 text-[30px] font-extrabold leading-tight"
                 style={{
                   fontFamily: isEnglish
@@ -206,7 +209,7 @@ export default function ContactSection({
                 }}
               >
                 {isEnglish ? "Send us a message" : "메시지 보내기"}
-              </h3>
+              </Subheading>
               <p className="text-[14px] text-[#0A1230]/75">
                 {contactFormCopy.requiredNote[language]}
               </p>
@@ -275,14 +278,14 @@ export default function ContactSection({
 
         <div className="col-span-2 min-w-0 max-[820px]:col-span-1">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-lg font-bold">
+            <Subheading className="text-lg font-bold">
               {isEnglish ? "Find us" : "오시는 길"}
-            </h3>
+            </Subheading>
             <a
               href={siteData.mapUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-sm font-semibold underline underline-offset-2"
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-2"
             >
               {isEnglish ? "Open in Google Maps" : "Google 지도에서 열기"}
             </a>

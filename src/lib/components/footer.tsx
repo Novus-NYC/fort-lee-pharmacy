@@ -92,7 +92,7 @@ export default function Footer() {
             href={siteData.novusUrl}
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-4 hover:text-white"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
           >
             Made by Novus
           </a>
