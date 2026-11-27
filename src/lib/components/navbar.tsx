@@ -1,171 +1,242 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import PharmacyLogo from "@/lib/components/pharmacy-logo"
+import PhoneIcon from "@/lib/components/icons/phone-icon"
+import PinIcon from "@/lib/components/icons/pin-icon"
+import RxBadge from "@/lib/components/rx-badge"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
+const copy = {
+  en: {
+    mainNav: "Main",
+    quickActions: "Quick actions",
+    home: "home",
+    call: "Call",
+    directions: "Directions",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    otherLanguage: { label: "한국어", lang: "ko" },
+  },
+  ko: {
+    mainNav: "주 메뉴",
+    quickActions: "빠른 연결",
+    home: "홈",
+    call: "전화",
+    directions: "길찾기",
+    openMenu: "메뉴 열기",
+    closeMenu: "메뉴 닫기",
+    otherLanguage: { label: "English", lang: "en" },
+  },
+} as const
+
+/*
+ * The blue awning: brand, page links, language and Call on desktop; a menu
+ * overlay on tablets and phones; and a Call / Directions bar fixed to the
+ * bottom of phone screens, so calling is always one tap away.
+ */
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
   const { language, toggleLanguage } = useLanguage()
-  const languageLabel = language === "en" ? "한국어" : "English"
+  const text = copy[language]
+
+  // The menu remembers the page it was opened on, so it closes by itself
+  // whenever the page changes (a link, the back button, anything).
+  const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null)
+  const menuOpen = menuOpenedOn === pathname
+  const [scrolled, setScrolled] = useState(false)
+
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null)
+
+  const closeMenu = () => setMenuOpenedOn(null)
+  const isActive = (href: string) => pathname === href
+
+  // A soft shadow once content scrolls under the awning.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   useEffect(() => {
-    const closeMenuOnEscape = (event: KeyboardEvent) => {
+    if (!menuOpen) return
+
+    // While the overlay covers the page, the page behind it can't be
+    // scrolled, clicked or tabbed into.
+    const pageRegions = [
+      document.getElementById("main"),
+      document.querySelector("footer"),
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement)
+
+    document.body.style.overflow = "hidden"
+    pageRegions.forEach((element) => (element.inert = true))
+    firstMenuLinkRef.current?.focus()
+
+    const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMenuOpen(false)
+        setMenuOpenedOn(null)
+        toggleButtonRef.current?.focus()
       }
     }
-
-    document.addEventListener("keydown", closeMenuOnEscape)
-    document.body.style.overflow = menuOpen ? "hidden" : ""
+    document.addEventListener("keydown", closeOnEscape)
 
     return () => {
-      document.removeEventListener("keydown", closeMenuOnEscape)
       document.body.style.overflow = ""
+      pageRegions.forEach((element) => (element.inert = false))
+      document.removeEventListener("keydown", closeOnEscape)
     }
   }, [menuOpen])
 
-  const closeMenu = () => setMenuOpen(false)
-  const isActive = (href: string) => pathname === href
-
   return (
-    <nav className="site-nav sticky top-0 z-50 border-b border-white/20 bg-[var(--color-blue)] text-white">
-      <div className="mx-auto flex min-h-[var(--nav-height)] max-w-[var(--content-width)] items-center gap-1 px-3 sm:gap-3 sm:px-6">
-        <Link
-          href="/"
-          className="mr-auto flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.5rem)] no-underline"
-          onClick={closeMenu}
-        >
-          <span className="flex h-[clamp(30px,9vw,38px)] w-[clamp(30px,9vw,38px)] shrink-0 [&>svg]:h-full [&>svg]:w-full">
-            <PharmacyLogo size={38} />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[clamp(0.72rem,3.8vw,1rem)] font-bold leading-tight">
-              {siteData.name.ko}
-            </span>
-            <span className="block truncate text-[clamp(0.5rem,2.5vw,0.6875rem)] text-white/80">
-              {siteData.name.en}
-            </span>
-          </span>
-        </Link>
-
-        <div className="hidden items-center gap-5 text-[15px] font-semibold md:flex">
-          {siteData.navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`border-b-2 py-2 ${
-                isActive(item.href)
-                  ? "border-[var(--color-yellow)]"
-                  : "border-transparent hover:border-[var(--color-yellow)]"
-              }`}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              {item.label[language]}
-            </Link>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-[var(--radius-small)] border border-white/55 bg-transparent px-2 text-[clamp(0.65rem,2.8vw,0.8125rem)] font-bold sm:min-h-9 sm:px-3"
-          onClick={toggleLanguage}
-          aria-label={`Switch language to ${language === "en" ? "Korean" : "English"}`}
-        >
-          {languageLabel}
-        </button>
-
-        <a
-          href={siteData.phone.href}
-          className="hidden min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-4 text-[15px] font-bold text-[var(--color-navy)] no-underline hover:brightness-95 md:inline-flex"
-        >
-          <Image
-            src="/phone-icon.svg"
-            alt=""
-            width={14}
-            height={14}
-            className="h-3.5 w-3.5 shrink-0 object-contain"
-          />
-          {siteData.phone.display}
-        </a>
-
-        <a
-          href={siteData.phone.href}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-2 text-sm font-bold text-[var(--color-navy)] no-underline hover:brightness-95 md:hidden"
-          aria-label={`Call ${siteData.phone}`}
-        >
-          <Image
-            src="/phone-icon.svg"
-            alt=""
-            width={14}
-            height={14}
-            className="h-3.5 w-3.5 shrink-0 object-contain"
-          />
-          <span>Call</span>
-        </a>
-
-        <button
-          type="button"
-          className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius-small)] border border-white/60 bg-transparent text-xl md:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((isOpen) => !isOpen)}
-        >
-          <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
-        </button>
-      </div>
-
-      <div
-        id="mobile-navigation"
-        hidden={!menuOpen}
-        className="border-t border-white/20 bg-[var(--color-navy)] px-6 py-5 md:hidden"
+    <>
+      <header
+        className={`awning-edge sticky top-0 z-50 bg-blue text-white transition-shadow duration-200 ${
+          scrolled ? "shadow-[0_6px_18px_rgba(10,18,48,0.18)]" : ""
+        }`}
       >
-        <div className="mx-auto flex max-w-[var(--content-width)] flex-col gap-3 text-lg font-semibold">
-          {siteData.navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`border-b py-3 ${
-                isActive(item.href)
-                  ? "border-[var(--color-yellow)]"
-                  : "border-white/20"
-              }`}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              onClick={closeMenu}
-            >
-              {item.label[language]}
-            </Link>
-          ))}
-          <button
-            type="button"
-            className="inline-flex min-h-9 items-center gap-2 self-start rounded-[var(--radius-small)] border border-white/60 px-3 text-sm"
-            onClick={toggleLanguage}
-            aria-label={`Switch language to ${language === "en" ? "Korean" : "English"}`}
-          >
-            {languageLabel}
-          </button>
-          <a
-            href={siteData.phone.href}
-            className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-small)] bg-[var(--color-yellow)] px-4 text-base font-bold text-[var(--color-navy)] no-underline"
+        <div className="mx-auto flex min-h-[66px] max-w-content items-center gap-2.5 px-5 min-[561px]:gap-4">
+          <Link
+            href="/"
+            aria-label={`${siteData.name.en} ${siteData.name.ko}, ${text.home}`}
+            className="mr-auto flex min-w-0 items-center gap-2.5 no-underline sm:gap-3"
             onClick={closeMenu}
           >
-            <Image
-              src="/phone-icon.svg"
-              alt=""
-              width={14}
-              height={14}
-              className="h-3.5 w-3.5 shrink-0 object-contain"
-            />
-            Call
+            <RxBadge size="sm" />
+            <span lang="en" className="min-w-0 leading-[1.1]">
+              <span className="block text-[15px] font-bold sm:text-base">
+                Fort Lee Pharmacy
+              </span>
+              <span className="block text-[13px] font-medium text-white/85">
+                &amp; Surgicals
+              </span>
+            </span>
+          </Link>
+
+          <nav aria-label={text.mainNav} className="hidden min-[981px]:block">
+            <ul className="flex items-center gap-1">
+              {siteData.navigation.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold no-underline hover:bg-white/10 ${
+                      isActive(item.href) ? "bg-white/15" : ""
+                    }`}
+                  >
+                    {item.label[language]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <button
+            type="button"
+            lang={text.otherLanguage.lang}
+            onClick={toggleLanguage}
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border-[1.5px] border-white/50 px-3.5 text-sm font-semibold hover:bg-white/10"
+          >
+            {text.otherLanguage.label}
+          </button>
+
+          {/* On phones, Call lives in the bottom bar instead. */}
+          <a
+            href={siteData.phone.href}
+            aria-label={`${text.call} ${siteData.phone.display}`}
+            className="hidden min-h-11 shrink-0 items-center gap-2 rounded-md border-2 border-action bg-action px-4 text-[15px] font-bold text-ink no-underline hover:bg-action-hover min-[561px]:inline-flex"
+          >
+            <PhoneIcon />
+            {siteData.phone.display}
           </a>
+
+          <button
+            ref={toggleButtonRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={menuOpen ? text.closeMenu : text.openMenu}
+            onClick={() => setMenuOpenedOn(menuOpen ? null : pathname)}
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border-[1.5px] border-white/50 hover:bg-white/10 min-[981px]:hidden"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            >
+              {menuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
         </div>
-      </div>
-    </nav>
+
+        {/* Menu overlay under the awning, for tablets and phones. */}
+        <nav
+          id="mobile-navigation"
+          aria-label={text.mainNav}
+          hidden={!menuOpen}
+          className="fixed inset-x-0 bottom-0 top-[66px] overflow-y-auto bg-ink px-5 pb-10 pt-8 min-[981px]:hidden"
+        >
+          <ul className="mx-auto max-w-content">
+            {siteData.navigation.map((item, index) => (
+              <li key={item.href}>
+                <Link
+                  ref={index === 0 ? firstMenuLinkRef : undefined}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={closeMenu}
+                  className={`flex min-h-[60px] items-center border-b border-white/15 no-underline ${
+                    language === "en"
+                      ? "text-[34px] font-black"
+                      : "text-[26px] font-bold"
+                  } ${isActive(item.href) ? "text-action" : "text-white"}`}
+                  style={{
+                    fontFamily:
+                      language === "en" ? "var(--font-display)" : "var(--font-korean)",
+                  }}
+                >
+                  {item.label[language]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+
+      {/* Phone bottom bar: Call and Directions always one tap away. */}
+      {!menuOpen && (
+        <nav
+          aria-label={text.quickActions}
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2.5 border-t border-line bg-cream px-4 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pt-2.5 min-[561px]:hidden"
+        >
+          <a
+            href={siteData.phone.href}
+            aria-label={`${text.call} ${siteData.phone.display}`}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-action-edge bg-action font-bold text-ink no-underline"
+          >
+            <PhoneIcon />
+            {text.call}
+          </a>
+          <a
+            href={siteData.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-ink bg-cream font-bold text-ink no-underline"
+          >
+            <PinIcon />
+            {text.directions}
+          </a>
+        </nav>
+      )}
+    </>
   )
 }
