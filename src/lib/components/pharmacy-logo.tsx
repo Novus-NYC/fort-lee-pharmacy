@@ -2,6 +2,11 @@ type PharmacyLogoProps = {
   size?: number
 }
 
+/**
+ * Square brand mark: the red 약 sign from the storefront window, in the
+ * brick red of the awning's "Rx 포트리 약국" sign. Matches the favicon.
+ * Decorative; the business name always appears next to it.
+ */
 export default function PharmacyLogo({ size = 48 }: PharmacyLogoProps) {
   return (
     <svg
@@ -11,21 +16,29 @@ export default function PharmacyLogo({ size = 48 }: PharmacyLogoProps) {
       height={size}
       aria-hidden="true"
     >
-      <rect width="48" height="48" rx="12" fill="#FFFFFF" />
-      <path
-        d="M10 35 18 19Q24 31 30 19L38 35M18 19v16M30 19v16M9 37h30"
+      <rect width="48" height="48" rx="10" fill="#9B3B35" />
+      <rect
+        x="2.5"
+        y="2.5"
+        width="43"
+        height="43"
+        rx="8"
         fill="none"
-        stroke="#1E3FA8"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        stroke="#FFFFFF"
+        strokeOpacity="0.85"
+        strokeWidth="1.5"
       />
-      <path
-        d="M24 6v10M19 11h10"
-        stroke="#FF4D6D"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-      />
+      <text
+        x="24"
+        y="34"
+        textAnchor="middle"
+        fontSize="28"
+        fontWeight="800"
+        fill="#FFFFFF"
+        style={{ fontFamily: "var(--font-korean), 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" }}
+      >
+        약
+      </text>
     </svg>
   )
 }

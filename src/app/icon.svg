@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#FFFFFF"/>
-  <path d="M10 35 18 19Q24 31 30 19L38 35M18 19v16M30 19v16M9 37h30" fill="none" stroke="#1E3FA8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 6v10M19 11h10" stroke="#FF4D6D" stroke-width="3.4" stroke-linecap="round"/>
+  <rect width="48" height="48" rx="10" fill="#9B3B35"/>
+  <rect x="2.5" y="2.5" width="43" height="43" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="24" y="34" text-anchor="middle" font-size="28" font-weight="800" fill="#FFFFFF" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">약</text>
 </svg>
