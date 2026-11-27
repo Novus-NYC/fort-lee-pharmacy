@@ -7,6 +7,8 @@ type RevealProps = {
   /** Element to render, e.g. "li" or "article". Defaults to "div". */
   as?: ElementType
   className?: string
+  /** Passed through, e.g. so in-page links can target the element. */
+  id?: string
   /** Position in a group, for a small stagger (60ms each, capped). */
   index?: number
 }
@@ -23,6 +25,7 @@ export default function Reveal({
   children,
   as: Component = "div",
   className = "",
+  id,
   index = 0,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null)
@@ -62,7 +65,7 @@ export default function Reveal({
   }, [index])
 
   return (
-    <Component ref={ref} className={className}>
+    <Component ref={ref} id={id} className={className}>
       {children}
     </Component>
   )

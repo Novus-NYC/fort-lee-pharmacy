@@ -19,6 +19,8 @@ export type Service = {
   name: BilingualText
   description: BilingualText
   badge?: BilingualText
+  /** Shorter name for small labels, e.g. "More about household items". */
+  shortName?: BilingualText
   details?: BilingualText
 }
 
@@ -209,6 +211,10 @@ export const siteData: SiteData = {
       id: "household-and-personal-care",
       name: {
         en: "Household & personal care",
+        ko: "생활용품",
+      },
+      shortName: {
+        en: "Household items",
         ko: "생활용품",
       },
       description: {

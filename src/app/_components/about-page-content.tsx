@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
+import Reveal from "@/lib/components/reveal"
 import SectionLabel from "@/lib/components/section-label"
 import Image from "next/image"
 import Link from "next/link"
@@ -88,7 +89,7 @@ export default function AboutPageContent() {
             />
           </div>
 
-          <div>
+          <Reveal>
             <div className="space-y-3">
               <p>
                 {isEnglish
@@ -110,7 +111,7 @@ export default function AboutPageContent() {
                 </Fragment>
               ))}
             </dl>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -140,7 +141,7 @@ export default function AboutPageContent() {
             </Link>
           </div>
 
-          <div className="max-w-[560px] rounded-[6px] border-2 border-white/20 bg-[#050a1c] px-[22px] py-[18px] text-[20px] font-bold text-[#7CFF6B]">
+          <Reveal className="max-w-[560px] rounded-[6px] border-2 border-white/20 bg-[#050a1c] px-[22px] py-[18px] text-[20px] font-bold text-[#7CFF6B]">
             <h3
               className="mb-[6px] border-b-2 border-[#7CFF6B]/40 pb-[10px] text-center text-[24px] font-extrabold tracking-[0.2em]"
               style={{ fontFamily: "var(--font-body)" }}
@@ -160,7 +161,7 @@ export default function AboutPageContent() {
                 </div>
               ))}
             </dl>
-          </div>
+          </Reveal>
         </div>
       </section>
 

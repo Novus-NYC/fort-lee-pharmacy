@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Reveal from "@/lib/components/reveal"
 import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
@@ -41,10 +42,12 @@ export default function ServicesPageContent() {
           </div>
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-            {siteData.services.map((service) => (
-              <article
+            {siteData.services.map((service, index) => (
+              <Reveal
+                as="article"
                 key={service.id}
                 id={service.id}
+                index={index}
                 className="flex h-full min-w-0 scroll-mt-28 flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[var(--color-navy)] p-[18px]"
               >
                 {/* Homepage cards link here: /pages/services#<service id>. */}
@@ -81,7 +84,7 @@ export default function ServicesPageContent() {
                     <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
                       <span>
                         {isEnglish
-                          ? `More about ${service.name.en.toLowerCase()}`
+                          ? `More about ${(service.shortName ?? service.name).en.toLowerCase()}`
                           : `${service.name.ko} 자세히 보기`}
                       </span>
                       <span aria-hidden="true" className="ml-auto text-2xl leading-none">
@@ -103,7 +106,7 @@ export default function ServicesPageContent() {
                     </div>
                   </details>
                 )}
-              </article>
+              </Reveal>
             ))}
           </div>
         </div>

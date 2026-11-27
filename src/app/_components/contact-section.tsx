@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useId, useRef, useState } from "react"
 import { useLanguage } from "@/lib/language-context"
 import { useContactForm, contactFormCopy, type ContactField } from "@/lib/hooks/use-contact-form"
@@ -8,7 +9,7 @@ import { siteData } from "@/lib/site-data"
 import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
 
 const fieldClass =
-  "min-h-12 w-full rounded-[8px] border-2 border-[var(--color-navy)] bg-white px-3 py-[10px] text-base font-normal text-[#0b1220] focus:border-[var(--color-blue)] focus:outline-none focus:ring-[3px] focus:ring-[var(--color-blue)]/20 aria-[invalid=true]:border-[var(--color-alert)]"
+  "min-h-12 w-full rounded-[8px] border-2 border-[var(--color-navy)] bg-white px-3 py-[10px] text-base font-normal text-[#0b1220] focus:border-[var(--color-blue)] focus:outline-none focus:ring-[3px] focus:ring-[#1E3FA8]/20 aria-[invalid=true]:border-[var(--color-alert)]"
 
 function PinIcon() {
   return (
@@ -286,38 +287,60 @@ export default function ContactSection({
               {isEnglish ? "Open in Google Maps" : "Google 지도에서 열기"}
             </a>
           </div>
-          {/* The pin and address show until the map has loaded, so the box
-              never looks empty or broken. The iframe is only created once the
-              box nears the screen (after React is running), so its load event
-              is never missed. */}
-          <div
-            ref={mapBoxRef}
-            className="relative h-[380px] min-h-[300px] overflow-hidden rounded-[12px] bg-[var(--color-paper)] text-[var(--color-navy)] max-[820px]:h-[340px]"
-          >
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#f3efe6_0_14px,#ece6da_14px_28px)] p-6 text-center">
-              <PinIcon />
-              <p className="font-bold">{siteData.name[language]}</p>
-              <p className="text-[15px]">
-                {siteData.address.street}, {siteData.address.city},{" "}
-                {siteData.address.state} {siteData.address.postalCode}
-              </p>
-            </div>
-            {mapRequested && (
-              <iframe
-                title={
+          <div className="grid gap-4 min-[821px]:grid-cols-[280px_minmax(0,1fr)]">
+            {/* The real storefront, so visitors recognize it from the street. */}
+            <figure className="relative m-0 h-[220px] overflow-hidden rounded-[12px] min-[821px]:h-[380px]">
+              <Image
+                src={siteData.storefrontImage}
+                alt={
                   isEnglish
-                    ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
-                    : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
+                    ? "Fort Lee Pharmacy's storefront on Lemoine Avenue: the blue Pharmacy awning, with neon 약 and Free Delivery signs in the window"
+                    : "르무안 애비뉴의 포트리 약국 외관: 파란 PHARMACY 차양과 창문의 네온 '약', 무료 배달 간판"
                 }
-                src={siteData.mapEmbedUrl}
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                onLoad={() => setMapLoaded(true)}
-                className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
-                  mapLoaded ? "opacity-100" : "opacity-0"
-                }`}
+                fill
+                sizes="(max-width: 820px) calc(100vw - 44px), 280px"
+                className="object-cover object-[50%_32%]"
               />
-            )}
+              <figcaption className="absolute inset-x-0 bottom-0 bg-[#0A1230]/85 px-3 py-2 text-[14px] font-semibold text-white">
+                {isEnglish
+                  ? "Look for the blue awning and the red 약 sign."
+                  : "파란 차양과 빨간 '약' 간판을 찾으세요."}
+              </figcaption>
+            </figure>
+
+            {/* The pin and address show until the map has loaded, so the box
+                never looks empty or broken. The iframe is only created once the
+                box nears the screen (after React is running), so its load event
+                is never missed. */}
+            <div
+              ref={mapBoxRef}
+              className="relative h-[380px] min-h-[300px] overflow-hidden rounded-[12px] bg-[var(--color-paper)] text-[var(--color-navy)] max-[820px]:h-[340px]"
+            >
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#f3efe6_0_14px,#ece6da_14px_28px)] p-6 text-center">
+                <PinIcon />
+                <p className="font-bold">{siteData.name[language]}</p>
+                <p className="text-[15px]">
+                  {siteData.address.street}, {siteData.address.city},{" "}
+                  {siteData.address.state} {siteData.address.postalCode}
+                </p>
+              </div>
+              {mapRequested && (
+                <iframe
+                  title={
+                    isEnglish
+                      ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
+                      : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
+                  }
+                  src={siteData.mapEmbedUrl}
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  onLoad={() => setMapLoaded(true)}
+                  className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                    mapLoaded ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>

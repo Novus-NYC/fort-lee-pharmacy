@@ -1,6 +1,7 @@
 "use client"
 
 import ContactSection from "@/app/_components/contact-section"
+import Reveal from "@/lib/components/reveal"
 import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
 
@@ -90,11 +91,13 @@ export default function ContactPageContent() {
             {isEnglish ? "Quick answers" : "빠른 답변"}
           </h2>
 
-          <div className="border-t-2 border-[var(--color-navy)]/20">
-            {quickAnswers.map((item) => (
-              <details
+          <div className="border-t-2 border-[#0A1230]/20">
+            {quickAnswers.map((item, index) => (
+              <Reveal
+                as="details"
                 key={item.question.en}
-                className="border-b-2 border-[var(--color-navy)]/20 py-1.5"
+                index={index}
+                className="border-b-2 border-[#0A1230]/20 py-1.5"
               >
                 <summary className="flex min-h-11 cursor-pointer list-none items-center text-[17px] font-bold [&::-webkit-details-marker]:hidden">
                   {item.question[language]}
@@ -102,7 +105,7 @@ export default function ContactPageContent() {
                 <p className="max-w-[60ch] pb-3 text-[16px] leading-relaxed">
                   {item.answer[language]}
                 </p>
-              </details>
+              </Reveal>
             ))}
           </div>
         </div>
