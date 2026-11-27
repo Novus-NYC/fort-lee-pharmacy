@@ -5,7 +5,7 @@ import RxBadge from "@/lib/components/rx-badge"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
-import { describeStoreStatus } from "@/lib/store-hours"
+import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
 
 function ColumnTitle({ children }: { children: React.ReactNode }) {
   return <p className="mb-4 text-[14px] font-bold text-white/70">{children}</p>
@@ -65,6 +65,20 @@ export default function Footer() {
 
         <div className="min-w-0">
           <ColumnTitle>{isEnglish ? "Visit" : "방문"}</ColumnTitle>
+          {/* Live status first, then how to reach us, then the hours. */}
+          <p className="mb-3.5 inline-flex items-start gap-2 rounded bg-white/[0.06] px-2.5 py-1.5 text-[14px] font-semibold">
+            <span
+              aria-hidden="true"
+              className={`mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full ${
+                status.state === "open"
+                  ? "bg-[#4ADE80]"
+                  : status.state === "closed"
+                    ? "bg-[#FF6B6B]"
+                    : "bg-white/40"
+              }`}
+            />
+            {status.summary}
+          </p>
           <ul className="grid gap-3 text-[17px]">
             <li>
               <a
@@ -87,18 +101,12 @@ export default function Footer() {
                 {siteData.address.postalCode}
               </a>
             </li>
-            <li className="flex items-start gap-2 text-[15px] font-semibold">
-              <span
-                aria-hidden="true"
-                className={`mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full ${
-                  status.state === "open"
-                    ? "bg-[#4ADE80]"
-                    : status.state === "closed"
-                      ? "bg-[#FF6B6B]"
-                      : "bg-white/40"
-                }`}
-              />
-              {status.summary}
+            <li className="text-[15px] leading-[1.5] text-[#C3C9DB]">
+              {siteData.hours.map((hours) => (
+                <span key={hours.label.en} className="block">
+                  {hours.label[language]} {formatHoursRange(hours, language)}
+                </span>
+              ))}
             </li>
           </ul>
         </div>

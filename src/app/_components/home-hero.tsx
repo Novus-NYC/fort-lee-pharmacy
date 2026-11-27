@@ -1,113 +1,180 @@
 "use client"
 
-import Link from "next/link"
-import PharmacyStorefrontIllustration from "@/lib/components/illustrations/pharmacy-storefront-illustration"
+import StreetIllustration from "@/lib/components/illustrations/street-illustration"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
-import { useLanguage } from "@/lib/language-context"
+import PinIcon from "@/lib/components/icons/pin-icon"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
+import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
-import { describeStoreStatus } from "@/lib/store-hours"
+import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
 
+/*
+ * Street-level hero: the headline in both languages, Call and Directions,
+ * and the pharmacy's hours sign hanging from the awning. Below it, the
+ * storefront row on Lemoine Avenue, whose window neon follows the live hours.
+ */
 export default function HomeHero() {
   const { language } = useLanguage()
-  const storeStatus = useStoreHoursStatus()
   const isEnglish = language === "en"
-  const statusText = describeStoreStatus(storeStatus, language)
+  const otherLanguage = isEnglish ? "ko" : "en"
+  const hoursStatus = useStoreHoursStatus()
+  const status = describeStoreStatus(hoursStatus, language)
+
+  const headline = {
+    en: "Your neighborhood pharmacy, in your language.",
+    ko: "우리 동네 약국, 우리말로 편하게.",
+  }
 
   return (
     <section
       aria-labelledby="home-hero-heading"
-      className="-mt-12 mb-0 flex min-h-[calc(100svh-16px)] items-center bg-[var(--color-navy)] py-12 max-[820px]:min-h-0 max-[820px]:pt-[34px] max-[820px]:pb-[72px]"
+      className="relative isolate overflow-hidden pt-16 max-[560px]:pt-11"
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] items-center gap-[44px] px-6 max-[820px]:grid-cols-1 max-[820px]:gap-0">
-        <div
-          style={{
-            fontFamily: "var(--font-body)",
-          }}
-        >
+      {/* A still morning sky (no looping animation). */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(34%_38%_at_22%_28%,#C9D8FF,transparent_70%),radial-gradient(30%_34%_at_80%_22%,#BFF3EC99,transparent_70%),radial-gradient(34%_40%_at_64%_70%,#FFD4DC66,transparent_72%),linear-gradient(180deg,#E3EAF9_0%,#EEF0F4_50%,#F3EFE6_78%)]"
+      />
+
+      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-12 px-5 pb-10 max-[980px]:grid-cols-1 max-[980px]:gap-8">
+        <div className="min-w-0 pt-2 max-[980px]:pt-0">
           <h1
             id="home-hero-heading"
-            className="text-balance text-[clamp(36px,4.9vw,68px)] font-black leading-none"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
+            className="max-w-[16ch] text-[clamp(44px,6.2vw,80px)]"
           >
-            {isEnglish
-              ? "Your neighborhood pharmacy, in your language."
-              : "우리 동네 약국, 우리말로 편하게."}
+            {headline[language]}
           </h1>
-          <p className="mb-[22px] mt-[18px] max-w-[46ch] text-[18px] leading-[1.55] text-white">
-            {isEnglish
-              ? "Prescriptions, walk-in vaccines, and medical supplies with Korean and English service on Lemoine Avenue. 포트리 약국에 오신 것을 환영합니다."
-              : "처방전, 예방접종, 의료용품까지. 르무안 애비뉴에서 한국어와 영어로 모십니다. Welcome to Fort Lee Pharmacy."}
+          <p
+            lang={otherLanguage}
+            className={`mt-3 text-blue-dark ${
+              isEnglish
+                ? "text-[clamp(18px,2vw,22px)] font-medium"
+                : "text-[clamp(20px,2.2vw,26px)] font-extrabold"
+            }`}
+            style={{ fontFamily: isEnglish ? "var(--font-korean)" : "var(--font-display)" }}
+          >
+            {headline[otherLanguage]}
           </p>
-          <div className="flex flex-wrap gap-3 max-[420px]:flex-col">
+          <p className="my-6 max-w-[52ch] text-[19px]">
+            {isEnglish
+              ? "Prescriptions, walk-in vaccines and medical supplies, with Korean and English service at the counter and on the phone."
+              : "처방전, 예약 없는 예방접종, 의료용품까지. 매장과 전화에서 한국어와 영어로 도와드립니다."}
+          </p>
+          <div className="flex flex-wrap gap-3">
             <a
               href={siteData.phone.href}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-small)] border-2 border-[var(--color-yellow)] bg-[var(--color-yellow)] px-5 py-[11px] text-[15px] font-bold text-[var(--color-navy)] no-underline hover:brightness-95 max-[420px]:w-full"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-action-edge bg-action px-6 text-[16px] font-bold text-ink no-underline hover:bg-action-hover max-[560px]:flex-[1_1_100%]"
             >
               <PhoneIcon />
               {isEnglish ? "Call the pharmacy" : "전화하기"}
             </a>
-            <Link
-              href="/pages/contact"
-              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-small)] border-2 border-white/90 bg-transparent px-5 py-[11px] text-[15px] font-bold text-white no-underline hover:bg-white/10 max-[420px]:w-full"
+            <a
+              href={siteData.mapUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-ink px-6 text-[16px] font-bold text-ink no-underline hover:bg-ink hover:text-white max-[560px]:flex-[1_1_100%]"
             >
-              {isEnglish ? "Visit or message us" : "방문 · 문의"}
-            </Link>
+              <PinIcon />
+              {isEnglish ? "Get directions" : "길찾기"}
+            </a>
           </div>
         </div>
 
-        <figure className="relative mx-auto mt-5 w-full max-w-[420px] rotate-[1.5deg] max-[820px]:mt-5 lg:-translate-y-6 lg:justify-self-end">
-          <PharmacyStorefrontIllustration />
-
-          <div
-            className="absolute right-[-20px] top-[34%] z-10 grid w-28 justify-items-center gap-0.5 rounded-md border-2 border-white/95 bg-[#070d24] px-2 py-2 text-center shadow-[0_0_14px_#ff4d6d40]"
-            role="status"
-            aria-label={statusText.summary}
-          >
-            <span className="absolute -top-[55px] left-[14px] h-[54px] w-0.5 origin-bottom rotate-[48deg] bg-white/90" />
-            <span className="absolute -top-[55px] right-[14px] h-[54px] w-0.5 origin-bottom rotate-[-48deg] bg-white/90" />
-            <span className="absolute -top-[42px] left-1/2 h-[9px] w-[9px] -translate-x-1/2 rounded-full bg-[#cfd4e0] shadow-inner" />
-            <span
-              className={`font-[var(--font-korean)] text-2xl font-black leading-none text-[#FF4D6D] ${
-                storeStatus?.isOpen === false ? "opacity-40" : ""
-              }`}
-              style={{
-                textShadow:
-                  storeStatus?.isOpen === false ? "none" : "0 0 8px #FF4D6D99",
-              }}
-            >
-              약
-            </span>
-            <span
-              className={`mt-1 border-t-2 pt-1 text-base font-bold leading-none tracking-[0.14em] ${
-                storeStatus?.isOpen
-                  ? "border-[var(--color-yellow)] text-white"
-                  : "border-white/40 text-white/70"
-              }`}
-            >
-              {statusText.label}
-            </span>
-            <span className="text-[12px] leading-tight text-white/90">
-              {statusText.detail || statusText.headline}
-            </span>
-          </div>
-
+        {/* The hours sign hangs from the awning on two chains, with a soft
+            offset block behind it. On narrow screens it sits in the flow. */}
+        <div className="relative -mt-16 pr-[18px] pt-24 max-[980px]:mt-0 max-[980px]:max-w-[460px] max-[980px]:pt-0 max-[560px]:pr-2.5">
           <span
-            className="absolute -bottom-[-10px] left-[-18px] z-10 rotate-[-3deg] rounded-[4px] bg-[var(--color-coral)] px-[14px] py-[1px] text-[22px] font-black text-[var(--color-navy)] shadow-[0_0_22px_#ff4d6d88,4px_4px_0_#0a1230]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
+            aria-hidden="true"
+            className="absolute bottom-[-18px] left-[18px] right-0 top-[114px] rounded-[10px] bg-blue-soft max-[980px]:top-[18px] max-[560px]:bottom-[-10px] max-[560px]:left-2.5 max-[560px]:top-2.5"
+          />
+          <aside
+            aria-label={isEnglish ? "Hours and location" : "영업시간과 위치"}
+            className="relative rounded-[10px] border-[6px] border-[#1A2440] bg-[#0B1226] px-6 pb-5 pt-6 text-[#E8ECF7] shadow-[0_22px_44px_rgba(10,18,48,0.22)] max-[560px]:px-[18px] max-[560px]:pb-4 max-[560px]:pt-[18px]"
           >
-            {isEnglish ? "Free delivery" : "무료 배달"}
-          </span>
-        </figure>
+            {["left-[24%]", "right-[24%]"].map((side) => (
+              <span
+                key={side}
+                aria-hidden="true"
+                className={`absolute bottom-full mb-1.5 h-24 w-[3px] bg-[repeating-linear-gradient(180deg,#5B6275_0_7px,transparent_7px_10px)] max-[980px]:hidden ${side}`}
+              />
+            ))}
+
+            <p
+              role="status"
+              className="mb-4 grid gap-1 border-b border-dashed border-white/20 pb-4 max-[560px]:mb-3 max-[560px]:pb-3"
+            >
+              <span
+                className={`leading-[0.9] tracking-[0.08em] ${
+                  isEnglish ? "text-[54px] font-black max-[560px]:text-[40px]" : "text-[40px] font-bold max-[560px]:text-[32px]"
+                } ${
+                  status.state === "open"
+                    ? "text-[#C8FFDE] [text-shadow:0_0_6px_#3DF0DC,0_0_18px_#3DF0DC99]"
+                    : status.state === "closed"
+                      ? "text-[#FFD0D8] [text-shadow:0_0_6px_#FF4D6D,0_0_18px_#FF4D6D99]"
+                      : "text-white/60"
+                }`}
+                style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
+              >
+                {status.label}
+              </span>
+              <span className="text-[16px] font-semibold text-[#CFD6EA]">
+                {status.detail || status.headline}
+              </span>
+            </p>
+
+            <dl className="grid tabular-nums max-[560px]:hidden">
+              {siteData.hours.map((hours) => {
+                const isToday =
+                  hoursStatus !== null && hours.days.includes(hoursStatus.today)
+                return (
+                  <div
+                    key={hours.label.en}
+                    className={`flex justify-between gap-3 py-[7px] text-[15.5px] ${
+                      isToday ? "text-action" : "text-[#AEB7D0]"
+                    }`}
+                  >
+                    <dt className={isToday ? "font-bold" : ""}>
+                      {hours.label[language]}
+                      {isToday && <span className="font-bold"> · {isEnglish ? "Today" : "오늘"}</span>}
+                    </dt>
+                    <dd className="m-0 font-semibold text-white">
+                      {formatHoursRange(hours, language)}
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
+
+            <p className="mt-4 text-[15px] font-semibold leading-[1.45] text-white max-[560px]:mt-0">
+              <a
+                href={siteData.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-white/40 underline-offset-[3px] hover:decoration-white"
+              >
+                {siteData.address.street}
+                <br />
+                {siteData.address.city}, {siteData.address.state}{" "}
+                {siteData.address.postalCode}
+              </a>
+            </p>
+            <p className="mt-2 text-[14px] font-semibold text-[#9FE9DD] max-[560px]:hidden">
+              {isEnglish ? "Free delivery" : "무료 배달"} · <span lang="ko">한국어</span> ·{" "}
+              <span lang="en">English</span>
+            </p>
+          </aside>
+        </div>
       </div>
+
+      <StreetIllustration
+        variant="hero"
+        status={status.state}
+        label={
+          isEnglish
+            ? "Illustration of the storefront row on Lemoine Avenue, with Fort Lee Pharmacy and its glowing red 약 sign in the middle"
+            : "르무안 애비뉴의 상점가 그림. 가운데에 빨간 '약' 간판이 빛나는 포트리 약국"
+        }
+      />
     </section>
   )
 }

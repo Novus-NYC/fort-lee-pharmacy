@@ -122,8 +122,10 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold no-underline hover:bg-white/10 ${
-                      isActive(item.href) ? "bg-white/15" : ""
+                    className={`relative inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold no-underline hover:bg-white/10 ${
+                      isActive(item.href)
+                        ? "after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-sm after:bg-action after:content-['']"
+                        : ""
                     }`}
                   >
                     {item.label[language]}
