@@ -105,17 +105,6 @@ export default function HomeHero() {
             status={statusText.state}
             signLabel={statusText.state === "unknown" ? "" : statusText.label}
           />
-
-          <span
-            className="absolute bottom-[10px] left-[-18px] z-10 rotate-[-3deg] rounded-[4px] bg-[#8FD3FF] px-[10px] py-[1px] text-[16px] font-black text-[var(--color-navy)] shadow-[0_0_22px_#8fd3ff66,4px_4px_0_#0a1230] md:px-[14px] md:text-[22px] lg:text-[26px]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish ? "Free delivery" : "무료 배달"}
-          </span>
         </figure>
       </div>
     </section>
