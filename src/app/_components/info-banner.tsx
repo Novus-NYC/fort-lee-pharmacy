@@ -3,16 +3,11 @@
 import { useEffect, useRef, useState } from "react"
 import SectionLabel from "@/lib/components/section-label"
 import { useLanguage } from "@/lib/language-context"
+import type { BilingualText } from "@/lib/site-data"
 
 type Step = {
-  title: {
-    en: string
-    ko: string
-  }
-  description: {
-    en: string
-    ko: string
-  }
+  title: BilingualText
+  description: BilingualText
 }
 
 const steps: Step[] = [
@@ -48,111 +43,118 @@ const steps: Step[] = [
   },
 ]
 
-function PharmacyLineArt({
-  className,
-  color = "#1E3FA8",
-}: {
-  className: string
-  color?: string
-}) {
+/* The three stops along the route, drawn small. Awnings flare out from the
+   wall, like the real one. */
+function OldPharmacy() {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 120 100"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g
-        fill="none"
-        stroke={color}
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 40H108M16 40V20H104V40M12 40Q22 52 32 40Q42 52 52 40Q62 52 72 40Q82 52 92 40Q102 52 108 40M20 46V96M100 46V96M8 96H112M70 96V62H92V96M30 62H56V82H30Z" />
-        <path d="M60 24v12M54 30h12" stroke="#9B3B35" />
-      </g>
+    <svg viewBox="0 0 120 96" aria-hidden="true" className="h-auto w-full">
+      <rect x="10" y="18" width="100" height="76" fill="#DCD6CB" />
+      <path d="M14 24h92l6 14H8z" fill="#A8AEBD" />
+      <rect x="20" y="48" width="40" height="34" fill="#B7BDC9" />
+      <rect x="70" y="48" width="26" height="46" fill="#9AA1B1" />
+      <rect x="6" y="14" width="108" height="6" fill="#C7C0B2" />
     </svg>
   )
 }
 
+function OurPharmacy() {
+  return (
+    <svg viewBox="0 0 120 96" aria-hidden="true" className="h-auto w-full">
+      <rect x="10" y="18" width="100" height="76" fill="#ECE6DA" />
+      <path d="M14 24h92l6 16H8z" fill="#1E3FA8" />
+      <text x="60" y="36" fontSize="9" fontWeight="800" fill="#fff" textAnchor="middle" letterSpacing="1.5" style={{ fontFamily: "var(--font-body)" }}>
+        PHARMACY
+      </text>
+      <rect x="18" y="48" width="44" height="34" fill="#0B1226" />
+      <rect x="26" y="53" width="22" height="24" fill="#fff" />
+      <text x="37" y="72" fontSize="17" fontWeight="800" fill="#D4343F" textAnchor="middle" style={{ fontFamily: "var(--font-korean)" }}>
+        약
+      </text>
+      <rect x="70" y="48" width="28" height="46" fill="#2B3A5E" />
+      <rect x="6" y="14" width="108" height="6" fill="#D6CDBB" />
+    </svg>
+  )
+}
+
+function HomeStop() {
+  return (
+    <svg viewBox="0 0 120 96" aria-hidden="true" className="h-auto w-full">
+      <path d="M14 46L60 14l46 32" fill="#9B3B35" />
+      <rect x="22" y="44" width="76" height="50" fill="#ECE6DA" />
+      <rect x="52" y="62" width="18" height="32" fill="#1E3FA8" />
+      <rect x="30" y="54" width="16" height="16" fill="#8FD3FF" />
+      <rect x="76" y="54" width="16" height="16" fill="#8FD3FF" />
+    </svg>
+  )
+}
+
+/** The bag of medicine that travels along the route. */
+function Bag() {
+  return (
+    <svg viewBox="0 0 40 44" aria-hidden="true" className="h-full w-full">
+      <path d="M8 12h24l3 30H5z" fill="#E7D4B4" stroke="#0A1230" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M8 12l3-7h18l3 7" fill="#DCC59F" stroke="#0A1230" strokeWidth="2.5" strokeLinejoin="round" />
+      <rect x="11" y="20" width="18" height="14" rx="2" fill="#9B3B35" />
+      <text x="20" y="31" fontSize="9" fontStyle="italic" fontWeight="700" fill="#fff" textAnchor="middle" style={{ fontFamily: "Georgia, serif" }}>
+        Rx
+      </text>
+    </svg>
+  )
+}
+
+const stops = [
+  { art: <OldPharmacy />, label: { en: "Your old pharmacy", ko: "기존 약국" } },
+  { art: <OurPharmacy />, label: { en: "Fort Lee Pharmacy", ko: "포트리 약국" } },
+  { art: <HomeStop />, label: { en: "Home", ko: "집" } },
+]
+
+/*
+ * "Switching pharmacies is easy": a bag of medicine travels from your old
+ * pharmacy, through ours, to your home as you scroll. Every step stays fully
+ * readable; only the route and the step numbers fill in.
+ */
 export default function InfoBanner() {
   const { language } = useLanguage()
   const journeyRef = useRef<HTMLDivElement>(null)
   const [activeStage, setActiveStage] = useState(1)
-  const [isMoving, setIsMoving] = useState(false)
 
   useEffect(() => {
     const journey = journeyRef.current
     if (!journey) return
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    )
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let animationFrame: number | null = null
-    let scrollStopTimer: number | undefined
 
+    // Progress is written straight to a CSS variable, so scrolling never
+    // re-renders the section; state only changes when a new step is reached.
     const updateProgress = () => {
+      animationFrame = null
       const progress = reducedMotion.matches
         ? 1
         : Math.max(
             0,
-            Math.min(
-              1,
-              (window.innerHeight * 0.78 -
-                journey.getBoundingClientRect().top) /
-                (window.innerHeight * 0.5),
-            ),
+            Math.min(1, (window.innerHeight * 0.78 - journey.getBoundingClientRect().top) / (window.innerHeight * 0.5)),
           )
 
-      journey.style.setProperty(
-        "--journey-progress",
-        `${(progress * 100).toFixed(1)}%`,
-      )
-
+      journey.style.setProperty("--journey-progress", progress.toFixed(3))
       const nextStage = progress >= 0.97 ? 3 : progress >= 0.5 ? 2 : 1
-      setActiveStage((currentStage) =>
-        currentStage === nextStage ? currentStage : nextStage,
-      )
+      setActiveStage((currentStage) => (currentStage === nextStage ? currentStage : nextStage))
     }
 
     const scheduleProgressUpdate = () => {
-      if (reducedMotion.matches) {
-        updateProgress()
-        return
-      }
-
-      setIsMoving(true)
-      window.clearTimeout(scrollStopTimer)
-      scrollStopTimer = window.setTimeout(() => setIsMoving(false), 150)
-
-      if (animationFrame !== null) return
-      animationFrame = window.requestAnimationFrame(() => {
-        animationFrame = null
-        updateProgress()
-      })
-    }
-
-    const handleMotionPreferenceChange = () => {
-      setIsMoving(false)
-      updateProgress()
+      if (animationFrame === null) animationFrame = window.requestAnimationFrame(updateProgress)
     }
 
     updateProgress()
-    window.addEventListener("scroll", scheduleProgressUpdate, {
-      passive: true,
-    })
+    window.addEventListener("scroll", scheduleProgressUpdate, { passive: true })
     window.addEventListener("resize", scheduleProgressUpdate)
-    reducedMotion.addEventListener("change", handleMotionPreferenceChange)
+    reducedMotion.addEventListener("change", scheduleProgressUpdate)
 
     return () => {
       window.removeEventListener("scroll", scheduleProgressUpdate)
       window.removeEventListener("resize", scheduleProgressUpdate)
-      reducedMotion.removeEventListener("change", handleMotionPreferenceChange)
-      window.clearTimeout(scrollStopTimer)
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame)
-      }
+      reducedMotion.removeEventListener("change", scheduleProgressUpdate)
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame)
     }
   }, [])
 
@@ -167,85 +169,36 @@ export default function InfoBanner() {
           id="info-banner-heading"
           className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
           style={{
-            fontFamily:
-              language === "en"
-                ? "var(--font-display)"
-                : "var(--font-korean)",
+            fontFamily: language === "en" ? "var(--font-display)" : "var(--font-korean)",
           }}
         >
-          {language === "en"
-            ? "Switching pharmacies is easy"
-            : "약국 옮기기, 어렵지 않아요"}
+          {language === "en" ? "Switching pharmacies is easy" : "약국 옮기기, 어렵지 않아요"}
         </h2>
 
         <div
           ref={journeyRef}
-          data-info-journey=""
-          data-moving={isMoving}
           role="group"
-          aria-label={
-            language === "en"
-              ? "Three steps to transfer your prescriptions"
-              : "처방전을 이전하는 세 단계"
-          }
-          className="[--journey-progress:0%]"
+          aria-label={language === "en" ? "Three steps to transfer your prescriptions" : "처방전을 이전하는 세 단계"}
+          className="[--journey-progress:0]"
         >
-          <div
-            aria-hidden="true"
-            className="relative my-[34px] h-[110px] max-[820px]:h-24"
-          >
-            <div className="absolute bottom-4 left-[calc((100%-48px)/6)] right-[calc((100%-48px)/6)] h-0 max-[820px]:left-11 max-[820px]:right-11">
-              <span className="absolute inset-x-0 top-[-1.5px] border-t-[3px] border-dashed border-[#0A1230]/30" />
-              <span className="absolute left-0 top-[-1.5px] h-[3px] w-[var(--journey-progress)] rounded-full bg-[#1E3FA8]" />
-              <PharmacyLineArt className="absolute bottom-[-2px] left-0 h-[74px] w-[88px] -translate-x-1/2 max-[820px]:h-[54px] max-[820px]:w-16" />
-              <span
-                className={`absolute left-1/2 top-[-10px] h-5 w-5 -translate-x-1/2 rounded-full border-[3px] transition-colors duration-500 ${
-                  activeStage >= 2
-                    ? "border-[#9B3B35] bg-[#9B3B35]"
-                    : "border-[#1E3FA8] bg-[#F3EFE6]"
-                }`}
-              />
-              <PharmacyLineArt
-                className={`absolute bottom-[-2px] left-full h-[74px] w-[88px] -translate-x-1/2 transition-opacity duration-500 max-[820px]:h-[54px] max-[820px]:w-16 ${
-                  activeStage === 3 ? "opacity-100" : "opacity-45"
-                }`}
-                color={activeStage === 3 ? "#9B3B35" : "#1E3FA8"}
-              />
-              <span
-                className="absolute bottom-[-2px] left-[var(--journey-progress)] z-10 h-[72px] w-14 -translate-x-1/2"
-                style={{ transition: "none" }}
-              >
-                <svg
-                  viewBox="0 0 56 72"
-                  className="h-full w-full overflow-visible"
-                  aria-hidden="true"
-                >
-                  <g
-                    fill="none"
-                    stroke="#1E3FA8"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="28" cy="11" r="7" fill="#F3EFE6" />
-                    <path d="M28 18Q30 30 28 42M28 24L17 36M28 24L39 33" />
-                    <path
-                      className="info-journey__leg"
-                      d="M28 42L22 66"
-                    />
-                    <path
-                      className="info-journey__leg info-journey__leg--reverse"
-                      d="M28 42L34 66"
-                    />
-                    <g strokeWidth="2.6" fill="#F3EFE6">
-                      <rect x="37" y="33" width="14" height="17" rx="2" />
-                      <path
-                        d="M44 38v7M40.5 41.5h7"
-                        stroke="#9B3B35"
-                      />
-                    </g>
-                  </g>
-                </svg>
+          {/* The route. Each stop is centered over its step column (same gap
+              as the steps), and the line runs from the center of the first
+              column to the center of the last, with the bag moving along it. */}
+          <div aria-hidden="true" className="my-[30px] [--art:120px] [--gap:24px] max-[820px]:[--art:80px] max-[820px]:[--gap:12px]">
+            <div className="grid grid-cols-3 justify-items-center gap-[var(--gap)]">
+              {stops.map((stop) => (
+                <span key={stop.label.en} className="grid w-[var(--art)] content-start justify-items-center gap-1.5 text-center">
+                  {stop.art}
+                  <small className="text-[14px] font-semibold text-[#4D5571] max-[560px]:text-[13px] min-[821px]:whitespace-nowrap">
+                    {stop.label[language]}
+                  </small>
+                </span>
+              ))}
+            </div>
+            <div className="relative ml-[calc((100%-2*var(--gap))/6)] mt-9 h-1 w-[calc((100%-2*var(--gap))*2/3+2*var(--gap))] bg-[repeating-linear-gradient(90deg,#C4BCAC_0_8px,transparent_8px_14px)]">
+              <i className="absolute inset-y-0 left-0 w-[calc(var(--journey-progress)*100%)] rounded-sm bg-[#9B3B35]" />
+              <span className="absolute left-[calc(var(--journey-progress)*100%)] top-1/2 h-11 w-10 -translate-x-1/2 -translate-y-[62%]">
+                <Bag />
               </span>
             </div>
           </div>
@@ -257,7 +210,7 @@ export default function InfoBanner() {
 
               return (
                 // Every step stays fully readable; only the top border and the
-                // number fill in as the walker reaches each step.
+                // number fill in as the bag reaches each step.
                 <li
                   key={step.title.en}
                   className={`border-t-2 pt-3 transition-[border-color] duration-500 motion-reduce:transition-none ${
@@ -275,55 +228,18 @@ export default function InfoBanner() {
                   <h3
                     className="mb-1.5 text-2xl font-extrabold"
                     style={{
-                      fontFamily:
-                        language === "en"
-                          ? "var(--font-display)"
-                          : "var(--font-korean)",
+                      fontFamily: language === "en" ? "var(--font-display)" : "var(--font-korean)",
                     }}
                   >
                     {step.title[language]}
                   </h3>
-                  <p className="text-base leading-relaxed">
-                    {step.description[language]}
-                  </p>
+                  <p className="text-base leading-relaxed">{step.description[language]}</p>
                 </li>
               )
             })}
           </ol>
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes info-journey-walk {
-          from {
-            transform: rotate(-26deg);
-          }
-          to {
-            transform: rotate(26deg);
-          }
-        }
-
-        [data-info-journey][data-moving="true"] .info-journey__leg {
-          transform-origin: 28px 42px;
-          animation: info-journey-walk 0.5s ease-in-out infinite alternate;
-        }
-
-        [data-info-journey][data-moving="true"]
-          .info-journey__leg--reverse {
-          animation-direction: alternate-reverse;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          [data-info-journey] li {
-            border-top-color: #9b3b35 !important;
-          }
-
-          [data-info-journey] li > span {
-            background-color: #9b3b35 !important;
-            color: #fff !important;
-          }
-        }
-      `}</style>
     </section>
   )
 }
