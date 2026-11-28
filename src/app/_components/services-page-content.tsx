@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Reveal from "@/lib/components/reveal"
-import SectionLabel from "@/lib/components/section-label"
+import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
 
@@ -14,17 +14,12 @@ export default function ServicesPageContent() {
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <SectionLabel text={{ en: "Services", ko: "서비스" }} />
-          <h1
-            className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish ? "What we can do for you" : "저희가 도와드립니다"}
-          </h1>
+          <SectionHeading
+            id="services-page-heading"
+            as="h1"
+            label={{ en: "Services", ko: "서비스" }}
+            title={{ en: "What we can do for you", ko: "저희가 도와드립니다" }}
+          />
         </div>
       </header>
 

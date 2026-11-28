@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import SectionLabel from "@/lib/components/section-label"
+import SectionHeading from "@/lib/components/section-heading"
 import Reveal from "@/lib/components/reveal"
 import { useLanguage } from "@/lib/language-context"
 import { siteData, type Language, type Review } from "@/lib/site-data"
@@ -126,16 +126,13 @@ export default function ReviewsSection() {
       <div className="mx-auto max-w-[1120px] px-[22px]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <SectionLabel text={{ en: "Reviews", ko: "고객 후기" }} />
-            <h2
+            <SectionHeading
               id="reviews-heading"
-              className="mb-4 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
-              style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
-            >
-              {isEnglish ? "Filled by your neighbors" : "이웃들이 남긴 후기"}
-            </h2>
+              label={{ en: "Reviews", ko: "고객 후기" }}
+              title={{ en: "Filled by your neighbors", ko: "이웃들이 남긴 후기" }}
+            />
             {googleRating && (
-              <p className="-mt-2 text-base opacity-85">
+              <p className="mt-3 text-base opacity-85">
                 {isEnglish
                   ? `Google rating: ${googleRating.rating} from ${googleRating.count} reviews`
                   : `구글 평점: ${googleRating.rating} / 후기 ${googleRating.count}개`}

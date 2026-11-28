@@ -2,7 +2,7 @@
 
 import ContactSection from "@/app/_components/contact-section"
 import Reveal from "@/lib/components/reveal"
-import SectionLabel from "@/lib/components/section-label"
+import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
 
 const quickAnswers = [
@@ -50,24 +50,17 @@ const quickAnswers = [
 
 export default function ContactPageContent() {
   const { language } = useLanguage()
-  const isEnglish = language === "en"
 
   return (
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <SectionLabel text={{ en: "Contact", ko: "문의" }} />
-          <h1
+          <SectionHeading
             id="contact-page-heading"
-            className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish ? "Visit, call, or write" : "방문, 전화, 문의"}
-          </h1>
+            as="h1"
+            label={{ en: "Contact", ko: "문의" }}
+            title={{ en: "Visit, call, or write", ko: "방문, 전화, 문의" }}
+          />
         </div>
       </header>
 
@@ -78,18 +71,13 @@ export default function ContactPageContent() {
         className="bg-[var(--color-paper)] py-11 text-[var(--color-navy)]"
       >
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <SectionLabel text={{ en: "FAQ", ko: "자주 묻는 질문" }} tone="dark" />
-          <h2
+          <SectionHeading
             id="contact-faq-heading"
-            className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish ? "Quick answers" : "빠른 답변"}
-          </h2>
+            label={{ en: "FAQ", ko: "자주 묻는 질문" }}
+            title={{ en: "Quick answers", ko: "빠른 답변" }}
+            tone="dark"
+            className="mb-6"
+          />
 
           <div className="border-t-2 border-[#0A1230]/20">
             {quickAnswers.map((item, index) => (

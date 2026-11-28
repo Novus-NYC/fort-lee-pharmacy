@@ -2,7 +2,7 @@
 
 import { Fragment } from "react"
 import Reveal from "@/lib/components/reveal"
-import SectionLabel from "@/lib/components/section-label"
+import SectionHeading from "@/lib/components/section-heading"
 import Image from "next/image"
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
@@ -51,19 +51,12 @@ export default function AboutPageContent() {
     <>
       <header className="pt-11 pb-2">
         <div className="mx-auto max-w-[1120px] px-[22px]">
-          <SectionLabel text={{ en: "About", ko: "소개" }} />
-          <h1
-            className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish
-              ? "A Fort Lee pharmacy that speaks your language"
-              : "우리말이 통하는 포트리 약국"}
-          </h1>
+          <SectionHeading
+            id="about-heading"
+            as="h1"
+            label={{ en: "About", ko: "소개" }}
+            title={{ en: "A Fort Lee pharmacy that speaks your language", ko: "우리말이 통하는 포트리 약국" }}
+          />
         </div>
       </header>
 
@@ -118,19 +111,12 @@ export default function AboutPageContent() {
       <section className="bg-[var(--color-blue)] py-11 text-white">
         <div className="mx-auto grid max-w-[1120px] grid-cols-[0.9fr_1.1fr] items-center gap-10 px-[22px] max-[820px]:grid-cols-1 max-[820px]:gap-8">
           <div>
-            <SectionLabel text={{ en: "Hours", ko: "영업시간" }} />
-            <h2
-              className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
-              style={{
-                fontFamily: isEnglish
-                  ? "var(--font-display)"
-                  : "var(--font-korean)",
-              }}
-            >
-              {isEnglish
-                ? "Come by any day but Sunday"
-                : "일요일을 제외하고 언제든 오세요"}
-            </h2>
+            <SectionHeading
+              id="about-hours-heading"
+              label={{ en: "Hours", ko: "영업시간" }}
+              title={{ en: "Come by any day but Sunday", ko: "일요일을 제외하고 언제든 오세요" }}
+              className="mb-6"
+            />
             <Link
               href="/pages/contact"
               className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[var(--color-yellow)] px-5 py-[11px] text-[15px] font-bold text-[var(--color-navy)] no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
