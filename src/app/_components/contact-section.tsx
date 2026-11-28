@@ -127,8 +127,19 @@ export default function ContactSection({
             />
           )}
 
+          {/* On the Contact page the big heading is hidden, so the details get
+              a small title, lined up with the form's title on desktop. */}
+          {hideHeading && (
+            <Subheading
+              className="text-[26px] font-extrabold min-[821px]:mt-[31px]"
+              style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
+            >
+              {isEnglish ? "Reach us" : "연락처"}
+            </Subheading>
+          )}
+
           {/* Label / value rows. */}
-          <dl className={`border-t border-[#D9D2C3] ${hideHeading ? "" : "mt-7"}`}>
+          <dl className={`border-t border-[#D9D2C3] ${hideHeading ? "mt-4" : "mt-7"}`}>
             {facts.map((fact) => (
               <div
                 key={fact.term}
@@ -144,50 +155,6 @@ export default function ContactSection({
             ))}
           </dl>
 
-          {/* Hours card: live status on top, today's row marked. */}
-          <div className="mt-7 rounded-[8px] border border-[#D9D2C3] bg-white px-6 pb-2 pt-5 max-[560px]:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-[#D9D2C3] pb-3">
-              <p
-                className={`text-[13px] font-bold text-[var(--color-blue)] ${isEnglish ? "uppercase tracking-[0.14em]" : "text-[14px]"}`}
-              >
-                {isEnglish ? "Hours" : "영업시간"}
-              </p>
-              {statusText.state !== "unknown" && (
-                <p
-                  className={`flex items-center gap-2.5 text-[15px] font-bold ${
-                    statusText.state === "open" ? "text-[#1F7A45]" : "text-[#A3271F]"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      statusText.state === "open"
-                        ? "bg-[#2F9E5B] shadow-[0_0_0_4px_#2F9E5B2E]"
-                        : "bg-[#C0392B] shadow-[0_0_0_4px_#C0392B2E]"
-                    }`}
-                  />
-                  {statusText.summary}
-                </p>
-              )}
-            </div>
-            <dl className="tabular-nums">
-              {siteData.hours.map((hours) => {
-                const isToday = hoursStatus !== null && hours.days.includes(hoursStatus.today)
-                return (
-                  <div
-                    key={hours.label.en}
-                    className="flex justify-between gap-3 border-t border-[#D9D2C3] py-3 text-[#4D5571] first:border-t-0"
-                  >
-                    <dt className={isToday ? "font-bold text-[var(--color-blue)]" : ""}>
-                      {hours.label[language]}
-                      {isToday && <span> · {isEnglish ? "Today" : "오늘"}</span>}
-                    </dt>
-                    <dd className="m-0 font-semibold text-[var(--color-navy)]">{formatHoursRange(hours, language)}</dd>
-                  </div>
-                )
-              })}
-            </dl>
-          </div>
         </div>
 
         <div className="min-w-0 rounded-[10px] border border-[#D9D2C3] bg-white p-[30px] max-[560px]:p-5">
@@ -279,9 +246,11 @@ export default function ContactSection({
               <span aria-hidden="true">↗</span>
             </a>
           </div>
+          {/* Photo on the left; hours and a shorter map stacked on the right.
+              The photo stretches to the height of that stack. */}
           <div className="grid gap-4 min-[821px]:grid-cols-[280px_minmax(0,1fr)]">
             {/* The real storefront, so visitors recognize it from the street. */}
-            <figure className="relative m-0 h-[220px] overflow-hidden rounded-[10px] min-[821px]:h-[380px]">
+            <figure className="relative m-0 h-[260px] overflow-hidden rounded-[10px] min-[821px]:h-auto min-[821px]:min-h-[320px]">
               <Image
                 src={siteData.storefrontImage}
                 alt={
@@ -298,38 +267,84 @@ export default function ContactSection({
               </figcaption>
             </figure>
 
-            {/* The pin and address show until the map has loaded, so the box
-                never looks empty or broken. The iframe is only created once the
-                box nears the screen (after React is running), so its load event
-                is never missed. */}
-            <div
-              ref={mapBoxRef}
-              className="relative h-[380px] min-h-[300px] overflow-hidden rounded-[10px] border border-[#D9D2C3] bg-white max-[820px]:h-[340px]"
-            >
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#f3efe6_0_14px,#fffdf9_14px_28px)] p-6 text-center">
-                <PinIcon className="h-9 w-9 text-[var(--color-red)]" />
-                <p className="font-bold">{siteData.name[language]}</p>
-                <p className="text-[15px]">
-                  {siteData.address.street}, {siteData.address.city}, {siteData.address.state}{" "}
-                  {siteData.address.postalCode}
-                </p>
+            <div className="grid min-w-0 content-start gap-4">
+              {/* Hours card: live status on top, today's row marked. */}
+              <div className="rounded-[8px] border border-[#D9D2C3] bg-white px-6 pb-2 pt-5 max-[560px]:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-[#D9D2C3] pb-3">
+                  <p
+                    className={`text-[13px] font-bold text-[var(--color-blue)] ${isEnglish ? "uppercase tracking-[0.14em]" : "text-[14px]"}`}
+                  >
+                    {isEnglish ? "Hours" : "영업시간"}
+                  </p>
+                  {statusText.state !== "unknown" && (
+                    <p
+                      className={`flex items-center gap-2.5 text-[15px] font-bold ${
+                        statusText.state === "open" ? "text-[#1F7A45]" : "text-[#A3271F]"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          statusText.state === "open"
+                            ? "bg-[#2F9E5B] shadow-[0_0_0_4px_#2F9E5B2E]"
+                            : "bg-[#C0392B] shadow-[0_0_0_4px_#C0392B2E]"
+                        }`}
+                      />
+                      {statusText.summary}
+                    </p>
+                  )}
+                </div>
+                <dl className="tabular-nums">
+                  {siteData.hours.map((hours) => {
+                    const isToday = hoursStatus !== null && hours.days.includes(hoursStatus.today)
+                    return (
+                      <div
+                        key={hours.label.en}
+                        className="flex justify-between gap-3 border-t border-[#D9D2C3] py-3 text-[#4D5571] first:border-t-0"
+                      >
+                        <dt className={isToday ? "font-bold text-[var(--color-blue)]" : ""}>
+                          {hours.label[language]}
+                          {isToday && <span> · {isEnglish ? "Today" : "오늘"}</span>}
+                        </dt>
+                        <dd className="m-0 font-semibold text-[var(--color-navy)]">{formatHoursRange(hours, language)}</dd>
+                      </div>
+                    )
+                  })}
+                </dl>
               </div>
-              {mapRequested && (
-                <iframe
-                  title={
-                    isEnglish
-                      ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
-                      : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
-                  }
-                  src={siteData.mapEmbedUrl}
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                  onLoad={() => setMapLoaded(true)}
-                  className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
-                    mapLoaded ? "opacity-100" : "opacity-0"
-                  }`}
-                />
-              )}
+              {/* The pin and address show until the map has loaded, so the box
+                  never looks empty or broken. The iframe is only created once the
+                  box nears the screen (after React is running), so its load event
+                  is never missed. */}
+              <div
+                ref={mapBoxRef}
+                className="relative h-[210px] overflow-hidden rounded-[10px] border border-[#D9D2C3] bg-white max-[820px]:h-[240px]"
+              >
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#f3efe6_0_14px,#fffdf9_14px_28px)] p-6 text-center">
+                  <PinIcon className="h-9 w-9 text-[var(--color-red)]" />
+                  <p className="font-bold">{siteData.name[language]}</p>
+                  <p className="text-[15px]">
+                    {siteData.address.street}, {siteData.address.city}, {siteData.address.state}{" "}
+                    {siteData.address.postalCode}
+                  </p>
+                </div>
+                {mapRequested && (
+                  <iframe
+                    title={
+                      isEnglish
+                        ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
+                        : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
+                    }
+                    src={siteData.mapEmbedUrl}
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    onLoad={() => setMapLoaded(true)}
+                    className={`relative h-full w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                      mapLoaded ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
