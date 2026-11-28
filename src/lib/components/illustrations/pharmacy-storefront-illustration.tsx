@@ -142,14 +142,22 @@ export default function PharmacyStorefrontIllustration({
       <rect x="296" y="334" width="20" height="20" rx="2" fill="#2F6BFF" />
       <circle cx="306" cy="339" r="2" fill="#fff" />
       <path d="M306 342v5h4M301 349a5 5 0 0 0 10 0" fill="none" stroke="#fff" strokeWidth="1.6" />
-      <rect x="208" y="365" width="126" height="5" fill="#CFC8BA" />
+      <rect x="208" y="362" width="126" height="5" fill="#B9B1A1" />
 
       {/* Address plate on the wall beside the door. */}
       <rect x="341" y="196" width="30" height="18" rx="2" fill="#1E3FA8" />
       <text x="356" y="209" fontSize="10" fontWeight="800" fill="#fff" textAnchor="middle" fontFamily="var(--font-body)">
         1562
       </text>
-      <rect y="370" width="400" height="40" fill="#0E1A4A" />
+      {/* Sidewalk with paving joints, then the curb. It starts just above
+          the wall's rounded bottom corners so there's no gap. */}
+      <rect y="366" width="400" height="32" fill="#CFC8BA" />
+      <g fill="#BDB4A3">
+        <rect x="110" y="366" width="2" height="32" />
+        <rect x="250" y="366" width="2" height="32" />
+        <rect x="360" y="366" width="2" height="32" />
+      </g>
+      <rect y="398" width="400" height="10" fill="#B9B1A1" />
     </svg>
   )
 }
