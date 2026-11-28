@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import SectionLabel from "@/lib/components/section-label"
+import PhoneIcon from "@/lib/components/icons/phone-icon"
+import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
-import type { BilingualText } from "@/lib/site-data"
+import { siteData, type BilingualText } from "@/lib/site-data"
 
 type Step = {
   title: BilingualText
@@ -41,6 +42,12 @@ const steps: Step[] = [
       ko: "매장에서 받거나 배달로 받으세요.",
     },
   },
+]
+
+const checklist: BilingualText[] = [
+  { en: "The name of your current pharmacy", ko: "현재 이용 중인 약국 이름" },
+  { en: "Your list of medicines", ko: "복용 중인 약 목록" },
+  { en: "Your insurance card", ko: "보험 카드" },
 ]
 
 /* The three stops along the route, drawn small. Awnings flare out from the
@@ -164,16 +171,12 @@ export default function InfoBanner() {
       className="border-t-[3px] border-[#1E3FA8] bg-[#F3EFE6] py-11 text-[#0A1230]"
     >
       <div className="mx-auto max-w-[1120px] px-[22px]">
-        <SectionLabel text={{ en: "New to us?", ko: "처음 오셨나요?" }} tone="dark" />
-        <h2
+        <SectionHeading
           id="info-banner-heading"
-          className="mb-5 text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.05]"
-          style={{
-            fontFamily: language === "en" ? "var(--font-display)" : "var(--font-korean)",
-          }}
-        >
-          {language === "en" ? "Switching pharmacies is easy" : "약국 옮기기, 어렵지 않아요"}
-        </h2>
+          label={{ en: "New to us?", ko: "처음 오셨나요?" }}
+          title={{ en: "Switching pharmacies is easy", ko: "약국 옮기기, 어렵지 않아요" }}
+          tone="dark"
+        />
 
         <div
           ref={journeyRef}
@@ -196,7 +199,7 @@ export default function InfoBanner() {
               ))}
             </div>
             <div className="relative ml-[calc((100%-2*var(--gap))/6)] mt-9 h-1 w-[calc((100%-2*var(--gap))*2/3+2*var(--gap))] bg-[repeating-linear-gradient(90deg,#C4BCAC_0_8px,transparent_8px_14px)]">
-              <i className="absolute inset-y-0 left-0 w-[calc(var(--journey-progress)*100%)] rounded-sm bg-[#9B3B35]" />
+              <i className="absolute inset-y-0 left-0 w-[calc(var(--journey-progress)*100%)] rounded-sm bg-[#1E3FA8]" />
               <span className="absolute left-[calc(var(--journey-progress)*100%)] top-1/2 h-11 w-10 -translate-x-1/2 -translate-y-[62%]">
                 <Bag />
               </span>
@@ -214,13 +217,13 @@ export default function InfoBanner() {
                 <li
                   key={step.title.en}
                   className={`border-t-2 pt-3 transition-[border-color] duration-500 motion-reduce:transition-none ${
-                    isActive ? "border-[#9B3B35]" : "border-[#0A1230]/20"
+                    isActive ? "border-[#1E3FA8]" : "border-[#0A1230]/20"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`mb-2 inline-grid h-[30px] w-[30px] place-items-center rounded-full border-2 border-[#9B3B35] text-base font-extrabold transition-colors duration-500 motion-reduce:transition-none ${
-                      isActive ? "bg-[#9B3B35] text-white" : "bg-transparent text-[#9B3B35]"
+                    className={`mb-2 inline-grid h-[30px] w-[30px] place-items-center rounded-full border-2 border-[#1E3FA8] text-base font-extrabold transition-colors duration-500 motion-reduce:transition-none ${
+                      isActive ? "bg-[#1E3FA8] text-white" : "bg-transparent text-[#1E3FA8]"
                     }`}
                   >
                     {stage}
@@ -238,6 +241,30 @@ export default function InfoBanner() {
               )
             })}
           </ol>
+        </div>
+
+        {/* What to have ready, with the call right beside it. */}
+        <div className="mt-9 flex items-center gap-x-8 gap-y-4 rounded-[6px] border border-[#D9D2C3] bg-white px-[22px] py-[18px] max-[820px]:flex-col max-[820px]:items-start">
+          <div className="min-w-0 flex-1">
+            <b className="block">{language === "en" ? "Helpful to have when you call" : "전화하실 때 준비하면 좋아요"}</b>
+            <ul className="mt-1.5 flex flex-wrap gap-x-[22px] gap-y-1.5 text-[#4D5571] max-[560px]:grid">
+              {checklist.map((item) => (
+                <li key={item.en}>
+                  <span aria-hidden="true" className="font-bold text-[#1E3FA8]">
+                    ✓{" "}
+                  </span>
+                  {item[language]}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a
+            href={siteData.phone.href}
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-[var(--radius-small)] border-2 border-[#FFD23F] bg-[#FFD23F] px-5 font-bold text-[#0A1230] no-underline hover:brightness-95"
+          >
+            <PhoneIcon />
+            {language === "en" ? "Call to switch" : "전화로 옮기기"}
+          </a>
         </div>
       </div>
     </section>
