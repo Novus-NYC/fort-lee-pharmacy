@@ -50,9 +50,10 @@ export default function Navbar() {
   useEffect(() => {
     if (!menuOpen) return
 
-    // While the overlay covers the page, the page behind it can't be
-    // scrolled, clicked or tabbed into.
+    // While the overlay covers the page, the page behind it (and the skip
+    // link that points into it) can't be scrolled, clicked or tabbed into.
     const pageRegions = [
+      document.querySelector(".skip-link"),
       document.getElementById("main"),
       document.querySelector("body > footer, footer"),
     ].filter((element): element is HTMLElement => element instanceof HTMLElement)
