@@ -201,16 +201,19 @@ export default function InfoBanner() {
             </div>
             <div className="relative ml-[calc((100%-2*var(--gap))/6)] mt-9 h-1 w-[calc((100%-2*var(--gap))*2/3+2*var(--gap))] bg-[repeating-linear-gradient(90deg,#C4BCAC_0_8px,transparent_8px_14px)]">
               <i className="absolute inset-y-0 left-0 w-[calc(var(--journey-progress)*100%)] rounded-sm bg-[#1E3FA8]" />
-              {/* Stop markers: a short tick under each building (start,
-                  middle, end of the line), turning blue once the bag gets
-                  there, like the step numbers below. */}
+              {/* Stop markers: a small arrow on the line under each building
+                  (start, middle, end), pointing up at it. It turns blue once
+                  the bag gets there, like the step numbers below. */}
               {["left-0", "left-1/2", "left-full"].map((position, index) => (
-                <i
+                <svg
                   key={position}
-                  className={`absolute top-1/2 h-4 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-500 motion-reduce:transition-none ${position} ${
-                    index + 1 <= activeStage ? "bg-[#1E3FA8]" : "bg-[#B9B1A1]"
+                  viewBox="0 0 14 10"
+                  className={`absolute bottom-[calc(100%+3px)] h-2.5 w-3.5 -translate-x-1/2 transition-colors duration-500 motion-reduce:transition-none ${position} ${
+                    index + 1 <= activeStage ? "fill-[#1E3FA8]" : "fill-[#B9B1A1]"
                   }`}
-                />
+                >
+                  <path d="M7 0l7 10H0z" />
+                </svg>
               ))}
               <span className="absolute left-[calc(var(--journey-progress)*100%)] top-1/2 h-11 w-10 -translate-x-1/2 -translate-y-[62%]">
                 <Bag />
