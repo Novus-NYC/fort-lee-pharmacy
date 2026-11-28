@@ -179,6 +179,39 @@ a {
   transform: translateY(8px);
 }
 
+/* Home hero background: two soft layers of blue and teal light drifting
+   very slowly (28s and 36s, back and forth). Only transform animates. */
+.hero-aurora::before,
+.hero-aurora::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+}
+
+.hero-aurora::before {
+  background:
+    radial-gradient(30% 40% at 18% 30%, #1e3fa8cc, transparent 70%),
+    radial-gradient(26% 34% at 88% 18%, #1f8f8a99, transparent 70%);
+  animation: hero-aurora-a 28s ease-in-out infinite alternate;
+}
+
+.hero-aurora::after {
+  background: radial-gradient(30% 36% at 60% 80%, #2a3fa866, transparent 70%);
+  animation: hero-aurora-b 36s ease-in-out infinite alternate;
+}
+
+@keyframes hero-aurora-a {
+  to {
+    transform: translate3d(7%, 5%, 0) rotate(10deg) scale(1.12);
+  }
+}
+
+@keyframes hero-aurora-b {
+  to {
+    transform: translate3d(-8%, -4%, 0) rotate(-12deg) scale(1.16);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -189,5 +222,10 @@ a {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .hero-aurora::before,
+  .hero-aurora::after {
+    animation: none;
   }
 }
