@@ -160,13 +160,15 @@ export default function InfoBanner() {
           className="mb-7"
         />
 
-        {/* The route: three stops, a dashed line, and the bag moving along it. */}
+        {/* The route. Each stop is centered over its step column (same gap as
+            the steps), and the line runs from the center of the first column
+            to the center of the last, with the bag moving along it. */}
         <div aria-hidden="true" className="mb-8 [--gap:28px] max-[860px]:[--gap:12px]">
-          <div className="grid grid-cols-3 gap-[var(--gap)]">
+          <div className="grid grid-cols-3 justify-items-center gap-[var(--gap)]">
             {stops.map((stop) => (
-              <span key={stop.label.en} className="grid justify-items-center gap-1.5 text-center">
-                <span className="w-[min(120px,100%)] max-[860px]:w-20">{stop.art}</span>
-                <small className="text-[14px] font-semibold text-muted max-[560px]:text-[13px]">
+              <span key={stop.label.en} className="grid w-[120px] content-start justify-items-center gap-1.5 text-center max-[860px]:w-20">
+                {stop.art}
+                <small className="text-[14px] font-semibold text-muted max-[560px]:text-[13px] min-[861px]:whitespace-nowrap">
                   {stop.label[language]}
                 </small>
               </span>
@@ -174,13 +176,28 @@ export default function InfoBanner() {
           </div>
           <div className="relative ml-[calc((100%-2*var(--gap))/6)] mt-9 h-1 w-[calc((100%-2*var(--gap))*2/3+2*var(--gap))] bg-[repeating-linear-gradient(90deg,#C4BCAC_0_8px,transparent_8px_14px)]">
             <i className="absolute inset-y-0 left-0 w-[calc(var(--progress)*100%)] rounded-sm bg-brand" />
+            {/* Stop markers: a small arrow on the line under each building,
+                pointing up at it; it turns brick red once the bag gets there. */}
+            {["left-0", "left-1/2", "left-full"].map((position, index) => (
+              <svg
+                key={position}
+                viewBox="0 0 14 10"
+                className={`absolute bottom-[calc(100%+3px)] h-2.5 w-3.5 -translate-x-1/2 transition-colors duration-300 motion-reduce:transition-none ${position} ${
+                  reached > index ? "fill-brand" : "fill-[#B9B1A1]"
+                }`}
+              >
+                <path d="M7 0l7 10H0z" />
+              </svg>
+            ))}
             <span className="absolute left-[calc(var(--progress)*100%)] top-1/2 h-11 w-10 -translate-x-1/2 -translate-y-[62%]">
               <Bag />
             </span>
           </div>
         </div>
 
-        <ol className="grid grid-cols-3 gap-7 max-[860px]:grid-cols-1 max-[860px]:gap-5">
+        {/* Left-aligned steps: the top line and number fill in as the bag
+            reaches each one. Every step stays fully readable. */}
+        <ol className="grid grid-cols-3 gap-[28px] max-[860px]:grid-cols-1 max-[860px]:gap-6">
           {steps.map((step, index) => {
             const isReached = reached > index
             return (
@@ -188,11 +205,13 @@ export default function InfoBanner() {
                 as="li"
                 key={step.title.en}
                 index={index}
-                className="grid min-w-0 content-start gap-2 min-[861px]:justify-items-center min-[861px]:text-center max-[860px]:grid-cols-[48px_1fr] max-[860px]:gap-x-[18px]"
+                className={`min-w-0 border-t-2 pt-4 transition-colors duration-300 motion-reduce:transition-none ${
+                  isReached ? "border-brand" : "border-[#0A1230]/20"
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`mb-2 grid h-12 w-12 place-items-center rounded-full border-2 border-brand text-[24px] font-black transition-colors duration-300 motion-reduce:transition-none max-[860px]:row-span-3 max-[860px]:mb-0 ${
+                  className={`mb-2.5 grid h-9 w-9 place-items-center rounded-full border-2 border-brand text-[19px] font-black transition-colors duration-300 motion-reduce:transition-none ${
                     isReached ? "bg-brand text-white" : "bg-paper text-brand"
                   }`}
                   style={{ fontFamily: "var(--font-display)" }}
@@ -200,7 +219,7 @@ export default function InfoBanner() {
                   {index + 1}
                 </span>
                 <h3 className="text-[21px]">{step.title[language]}</h3>
-                <p className="m-0 text-muted min-[861px]:max-w-[30ch]">{step.text[language]}</p>
+                <p className="m-0 mt-1.5 max-w-[34ch] text-muted">{step.text[language]}</p>
               </Reveal>
             )
           })}
