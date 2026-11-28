@@ -32,15 +32,11 @@ export default function ServicesSection() {
             <Reveal as="li" key={service.id} index={index} className="min-w-0">
               <Link
                 href={`/pages/services#${service.id}`}
-                className="group relative flex h-full flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[#0A1230] p-3.5 no-underline transition-colors hover:bg-[#111a38] sm:p-[18px] sm:pr-12"
+                className="group flex h-full flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[#0A1230] p-3.5 no-underline transition-colors hover:bg-[#111a38] sm:p-[18px]"
               >
-                {/* Top-right arrow: says "this whole card is a link". */}
-                <span aria-hidden="true" className="absolute right-3 top-3 text-[#8FD3FF] sm:right-[18px] sm:top-[18px]">
-                  <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none sm:h-6 sm:w-6" />
-                </span>
                 <span
                   lang={otherLanguage}
-                  className="mb-1.5 block pr-6 text-[13px] font-extrabold text-[#8FD3FF] sm:mb-2 sm:pr-0 sm:text-[15px]"
+                  className="mb-1.5 block text-[13px] font-extrabold text-[#8FD3FF] sm:mb-2 sm:text-[15px]"
                 >
                   {service.name[otherLanguage]}
                 </span>
@@ -57,15 +53,23 @@ export default function ServicesSection() {
                 <p className="mb-0 mt-3 hidden max-w-[52ch] text-base leading-relaxed sm:block">
                   {service.description[language]}
                 </p>
-                {service.badge && (
-                  <span
-                    className={`mt-3 inline-flex w-fit rounded-[4px] border-[1.5px] border-[#8FD3FF] px-2.5 py-1 text-[12px] font-bold leading-tight text-[#8FD3FF] sm:mt-4 sm:text-[13px] ${
-                      isEnglish ? "uppercase tracking-[0.08em]" : ""
-                    }`}
-                  >
-                    {service.badge[language]}
+                {/* Bottom row: the badge (if any) on the left, the arrow on
+                    the right. The arrow says "this whole card is a link";
+                    cards in a row share a height, so the arrows line up. */}
+                <span className="mt-auto flex items-end justify-between gap-2 pt-3 sm:pt-4">
+                  {service.badge && (
+                    <span
+                      className={`inline-flex w-fit rounded-[4px] border-[1.5px] border-[#8FD3FF] px-2.5 py-1 text-[12px] font-bold leading-tight text-[#8FD3FF] sm:text-[13px] ${
+                        isEnglish ? "uppercase tracking-[0.08em]" : ""
+                      }`}
+                    >
+                      {service.badge[language]}
+                    </span>
+                  )}
+                  <span aria-hidden="true" className="ml-auto shrink-0 text-[#8FD3FF]">
+                    <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none sm:h-6 sm:w-6" />
                   </span>
-                )}
+                </span>
               </Link>
             </Reveal>
           ))}
