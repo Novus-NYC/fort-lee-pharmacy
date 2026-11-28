@@ -5,12 +5,12 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
-import ServiceSpot from "@/lib/components/illustrations/service-spots"
+import ServiceSpot, { type ServiceSpotName } from "@/lib/components/illustrations/service-spots"
 import PageHero from "@/lib/components/page-hero"
 import Reveal from "@/lib/components/reveal"
 import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
-import { siteData, type BilingualText } from "@/lib/site-data"
+import { siteData, type BilingualText, type Service } from "@/lib/site-data"
 
 const vaccines: { name: BilingualText; seasonal?: boolean }[] = [
   { name: { en: "COVID-19 (Pfizer and Moderna)", ko: "코로나19 (화이자·모더나)" } },
@@ -32,31 +32,22 @@ const deliveryFacts: { term: BilingualText; detail: BilingualText }[] = [
   },
 ]
 
-const jumpLinks: { id: string; label: BilingualText }[] = [
-  { id: "vaccines", label: { en: "Vaccines", ko: "예방접종" } },
-  { id: "prescriptions", label: { en: "Prescriptions", ko: "처방전" } },
-  { id: "free-delivery", label: { en: "Delivery", ko: "배달" } },
-  { id: "in-the-store", label: { en: "In the store", ko: "매장 상품" } },
-]
-
-type ShelfItem = { id: string; name: BilingualText; description: BilingualText }
-
-function serviceById(id: string): ShelfItem {
+function serviceById(id: string): Service {
   const service = siteData.services.find((item) => item.id === id)
   if (!service) throw new Error(`Missing service data: ${id}`)
-  return { id: service.id, name: service.name, description: service.description }
+  return service
 }
+
+type ShelfItem = { id: string; name: BilingualText; description: BilingualText }
 
 /*
  * What's on the shelves. Korean health supplements get their own item here
  * (a real draw for Korean-speaking neighbors, and on show at the counter),
  * so over-the-counter gets a shorter description than in the services data.
+ * Ids match the homepage list, which links to /pages/services#<id>.
  */
 const shelf: ShelfItem[] = [
-  {
-    ...serviceById("over-the-counter"),
-    description: { en: "Medicines and vitamins.", ko: "의약품과 비타민." },
-  },
+  { ...serviceById("over-the-counter"), description: { en: "Medicines and vitamins.", ko: "의약품과 비타민." } },
   {
     id: "korean-health-supplements",
     name: { en: "Korean health supplements", ko: "한국 건강기능식품" },
@@ -69,48 +60,57 @@ const shelf: ShelfItem[] = [
   serviceById("household-and-personal-care"),
 ]
 
-function CallButton({ children }: { children: ReactNode }) {
+/** Small dotted list used inside the service cards. */
+function DotList({ items }: { items: { key: string; content: ReactNode }[] }) {
   return (
-    <a
-      href={siteData.phone.href}
-      className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-action-edge bg-action px-5 font-bold text-ink no-underline hover:bg-action-hover"
-    >
-      <PhoneIcon />
-      {children}
-    </a>
+    <ul className="grid gap-2">
+      {items.map((item) => (
+        <li
+          key={item.key}
+          className="relative pl-4 font-semibold before:absolute before:left-0 before:top-[0.62em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-blue before:content-['']"
+        >
+          {item.content}
+        </li>
+      ))}
+    </ul>
   )
 }
 
-/* One service: art on the left, the details on the right. */
-function ServiceRow({
-  id,
-  tone,
-  art,
-  label,
-  title,
-  children,
-}: {
-  id: string
-  tone: "cream" | "paper"
-  art: ReactNode
-  label: BilingualText
-  title: BilingualText
-  children: ReactNode
-}) {
+/*
+ * One service as a card: drawing, names, then its details on show. The cards
+ * sit side by side, so the three main services read at a glance. No call
+ * button per card: the navbar (and the phone bar) always has one.
+ */
+function ServiceCard({ id, index, children }: { id: ServiceSpotName; index: number; children: ReactNode }) {
+  const { language } = useLanguage()
+  const isEnglish = language === "en"
+  const otherLanguage = isEnglish ? "ko" : "en"
+  const service = serviceById(id)
+
   return (
-    <section
+    <Reveal
+      as="article"
       id={id}
-      aria-labelledby={`${id}-heading`}
-      className={`py-[84px] max-[860px]:py-16 ${tone === "cream" ? "bg-cream" : "bg-paper"}`}
+      index={index}
+      className="flex min-w-0 flex-col rounded-lg border border-line bg-paper p-[26px] max-[560px]:p-5"
     >
-      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-center gap-14 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-8">
-        <Reveal className="min-w-0">{art}</Reveal>
-        <div className="min-w-0">
-          <SectionHeading id={`${id}-heading`} label={label} title={title} />
-          {children}
-        </div>
-      </div>
-    </section>
+      <ServiceSpot name={id} className="mb-5 max-w-[220px]" />
+      <span lang={otherLanguage} className="text-[15px] font-bold text-blue-dark">
+        {service.name[otherLanguage]}
+      </span>
+      <h2
+        id={`${id}-heading`}
+        className={isEnglish ? "mt-1 text-[32px] leading-none" : "mt-1 text-[24px] leading-[1.25]"}
+      >
+        {service.name[language]}
+      </h2>
+      {service.badge && (
+        <span className="mt-3 w-fit rounded-md border-[1.5px] border-blue px-3 py-0.5 text-[14px] font-bold text-blue">
+          {service.badge[language]}
+        </span>
+      )}
+      <div className="mt-4 flex-1 border-t border-line pt-4 text-[16px]">{children}</div>
+    </Reveal>
   )
 }
 
@@ -118,6 +118,7 @@ export default function ServicesPageContent() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
   const otherLanguage = isEnglish ? "ko" : "en"
+  const t = (text: BilingualText) => text[language]
 
   return (
     <>
@@ -131,128 +132,84 @@ export default function ServicesPageContent() {
         }}
       />
 
-      <nav aria-label={isEnglish ? "On this page" : "이 페이지에서"} className="border-b border-line bg-cream">
-        <ul className="mx-auto flex max-w-content flex-wrap gap-x-[26px] gap-y-1 px-5 py-3">
-          {jumpLinks.map((link) => (
-            <li key={link.id}>
-              <a
-                href={`#${link.id}`}
-                className="inline-flex min-h-11 items-center font-bold text-blue underline decoration-[1.5px] underline-offset-[5px] hover:text-ink"
-              >
-                {link.label[language]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <ServiceRow
-        id="vaccines"
-        tone="cream"
-        art={<ServiceSpot name="vaccines" className="mx-auto max-w-[340px]" />}
-        label={{ en: "Vaccines", ko: "예방접종" }}
-        title={{ en: "Walk in. Roll up your sleeve.", ko: "예약 없이 오세요. 바로 맞으세요." }}
-      >
-        <p className="mt-[18px] max-w-[56ch]">
-          {isEnglish
-            ? "No appointment needed. Call first if you want to check that a vaccine is in stock."
-            : "예약은 필요 없습니다. 원하시는 백신의 재고는 전화로 먼저 확인하실 수 있습니다."}
-        </p>
-        <ul className="mb-[26px] mt-[22px] border-t border-line">
-          {vaccines.map((vaccine) => (
-            <li
-              key={vaccine.name.en}
-              className="flex items-center justify-between gap-3 border-b border-line py-[13px] text-[17px] font-semibold"
-            >
-              {vaccine.name[language]}
-              {vaccine.seasonal && (
-                <span className="shrink-0 rounded-md border-[1.5px] border-blue px-2.5 py-0.5 text-[13px] font-bold text-blue">
-                  {isEnglish ? "In season" : "접종 시즌"}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        <CallButton>{isEnglish ? "Call to check stock" : "재고 문의하기"}</CallButton>
-      </ServiceRow>
-
-      <ServiceRow
-        id="prescriptions"
-        tone="paper"
-        art={<ServiceSpot name="prescriptions" className="mx-auto max-w-[340px]" />}
-        label={{ en: "Prescriptions", ko: "처방전" }}
-        title={{ en: "New, refills and transfers", ko: "새 처방, 리필, 이전까지" }}
-      >
-        <p className="mt-[18px] max-w-[56ch]">
-          {isEnglish
-            ? "Bring in a new prescription, call about a refill, or move your prescriptions to us. The pharmacist can answer questions in Korean or English."
-            : "새 처방전을 가져오시거나, 리필을 전화로 요청하시거나, 처방전을 저희 약국으로 옮기세요. 약사가 한국어와 영어로 답해 드립니다."}
-        </p>
-        <dl className="mt-[22px] max-w-[560px] border-t border-line">
-          {[
-            {
-              term: isEnglish ? "Insurance" : "보험",
-              value: isEnglish
-                ? `${siteData.insurance.en}. Call to check your plan.`
-                : `${siteData.insurance.ko}. 보험 적용은 전화로 확인하세요.`,
-            },
-            { term: isEnglish ? "Payment" : "결제", value: siteData.paymentMethods[language] },
-          ].map((row) => (
-            <div
-              key={row.term}
-              className="grid grid-cols-[150px_minmax(0,1fr)] gap-4 border-b border-line py-3.5 max-[560px]:grid-cols-1 max-[560px]:gap-0.5"
-            >
-              <dt className="pt-0.5 text-[14px] font-bold uppercase tracking-[0.06em] text-muted">{row.term}</dt>
-              <dd className="m-0 font-semibold">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5 rounded-lg border border-line bg-cream px-5 py-[18px]">
-          <p>
-            <b className="block">{isEnglish ? "Moving your prescriptions to us?" : "처방전을 옮기고 싶으신가요?"}</b>
-            <span className="block text-[15px] text-muted">
+      {/* The three main services, side by side. */}
+      <section aria-label={isEnglish ? "Main services" : "주요 서비스"} className="bg-cream py-[72px] max-[860px]:py-14">
+        <div className="mx-auto grid max-w-content grid-cols-3 items-stretch gap-5 px-5 max-[980px]:max-w-[620px] max-[980px]:grid-cols-1">
+          <ServiceCard id="vaccines" index={0}>
+            <p className="mb-3 text-muted">
               {isEnglish
-                ? "We contact your old pharmacy so you don’t have to."
-                : "기존 약국과의 연락은 저희가 합니다."}
-            </span>
-          </p>
-          <Link
-            href="/#switch"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-ink px-4 font-bold text-ink no-underline hover:bg-ink hover:text-white"
-          >
-            {isEnglish ? "How switching works" : "약국 옮기는 방법"}
-            <ArrowRightIcon />
-          </Link>
-        </div>
-      </ServiceRow>
+                ? "No appointment needed. Call first if you want to check that a vaccine is in stock."
+                : "예약은 필요 없습니다. 원하시는 백신의 재고는 전화로 먼저 확인하실 수 있습니다."}
+            </p>
+            <DotList
+              items={vaccines.map((vaccine) => ({
+                key: vaccine.name.en,
+                content: (
+                  <>
+                    {t(vaccine.name)}
+                    {vaccine.seasonal && (
+                      <span className="font-bold text-blue"> · {isEnglish ? "in season" : "접종 시즌"}</span>
+                    )}
+                  </>
+                ),
+              }))}
+            />
+          </ServiceCard>
 
-      <ServiceRow
-        id="free-delivery"
-        tone="cream"
-        art={<ServiceSpot name="free-delivery" className="mx-auto max-w-[340px]" />}
-        label={{ en: "Free delivery", ko: "무료 배달" }}
-        title={{ en: "We bring it to your door", ko: "집 앞까지 가져다 드립니다" }}
-      >
-        <dl className="mb-[26px] mt-[22px] border-t border-line">
-          {deliveryFacts.map((fact) => (
-            <div
-              key={fact.term.en}
-              className="grid grid-cols-[180px_minmax(0,1fr)] gap-3 border-b border-line py-[13px] max-[560px]:grid-cols-1 max-[560px]:gap-0.5"
+          <ServiceCard id="prescriptions" index={1}>
+            <DotList
+              items={[
+                { key: "new", content: isEnglish ? "New prescriptions" : "새 처방" },
+                { key: "refills", content: isEnglish ? "Refills" : "리필" },
+                { key: "transfers", content: isEnglish ? "Transfers from another pharmacy" : "다른 약국에서 이전" },
+              ]}
+            />
+            <dl className="mt-4 grid gap-2.5 border-t border-line pt-4">
+              <div>
+                <dt className={`text-[13px] font-bold text-muted ${isEnglish ? "uppercase tracking-[0.1em]" : ""}`}>
+                  {isEnglish ? "Insurance" : "보험"}
+                </dt>
+                <dd className="m-0">
+                  {isEnglish
+                    ? `${siteData.insurance.en}. Call to check your plan.`
+                    : `${siteData.insurance.ko}. 보험 적용은 전화로 확인하세요.`}
+                </dd>
+              </div>
+              <div>
+                <dt className={`text-[13px] font-bold text-muted ${isEnglish ? "uppercase tracking-[0.1em]" : ""}`}>
+                  {isEnglish ? "Payment" : "결제"}
+                </dt>
+                <dd className="m-0">{t(siteData.paymentMethods)}</dd>
+              </div>
+            </dl>
+            <Link
+              href="/#switch"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-blue underline-offset-4 hover:underline"
             >
-              <dt className="font-bold">{fact.term[language]}</dt>
-              <dd className="m-0 text-muted">{fact.detail[language]}</dd>
-            </div>
-          ))}
-        </dl>
-        <CallButton>{isEnglish ? "Call to arrange delivery" : "배달 신청하기"}</CallButton>
-      </ServiceRow>
+              {isEnglish ? "How switching works" : "약국 옮기는 방법"}
+              <ArrowRightIcon />
+            </Link>
+          </ServiceCard>
 
-      <ServiceRow
-        id="in-the-store"
-        tone="paper"
-        art={
-          // Two real photos from the store, pinned up like snapshots.
-          <div className="relative mx-auto h-[360px] max-w-[440px] max-[560px]:h-[300px]">
+          <ServiceCard id="free-delivery" index={2}>
+            <p className="mb-3 text-muted">{t(serviceById("free-delivery").description)}</p>
+            <dl className="grid gap-2.5">
+              {deliveryFacts.map((fact) => (
+                <div key={fact.term.en}>
+                  <dt className="font-bold">{t(fact.term)}</dt>
+                  <dd className="m-0 text-muted">{t(fact.detail)}</dd>
+                </div>
+              ))}
+            </dl>
+          </ServiceCard>
+        </div>
+      </section>
+
+      {/* In the store: real photos and what's on the shelves. */}
+      <section aria-labelledby="in-the-store-heading" className="bg-paper py-[84px] max-[860px]:py-16">
+        <div className="mx-auto grid max-w-content grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-center gap-14 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-8">
+          {/* Two real photos from the store, pinned up like snapshots. */}
+          <Reveal className="relative mx-auto h-[360px] w-full max-w-[440px] max-[560px]:h-[300px]">
             <Image
               src="/store-aisle.webp"
               alt={
@@ -277,35 +234,46 @@ export default function ServicesPageContent() {
               sizes="228px"
               className="absolute bottom-0 right-[4%] w-[228px] rotate-2 rounded border-[6px] border-white shadow-[0_6px_16px_rgba(10,18,48,0.12)] max-[560px]:w-[180px]"
             />
+          </Reveal>
+
+          <div className="min-w-0">
+            <SectionHeading
+              id="in-the-store-heading"
+              label={{ en: "In the store", ko: "매장 상품" }}
+              title={{ en: "Everyday health, close to home", ko: "가까운 곳에서 챙기는 건강" }}
+            />
+            <p className="mt-[18px] max-w-[56ch]">
+              {isEnglish
+                ? "Stop in for the things you need between prescriptions. If you don’t see it, ask at the counter."
+                : "처방약 외에 필요한 것들도 들러서 챙겨 가세요. 찾는 물건이 안 보이면 계산대에 물어보세요."}
+            </p>
+            <ul className="mt-6 grid grid-cols-2 gap-x-7 gap-y-[22px] max-[560px]:grid-cols-1">
+              {shelf.map((item) => (
+                <li key={item.id} id={item.id} className="min-w-0 border-t-2 border-ink pt-3">
+                  <span lang={otherLanguage} className="mb-0.5 block text-[14px] font-bold text-blue-dark">
+                    {item.name[otherLanguage]}
+                  </span>
+                  <b className="block text-[17px] leading-[1.3]">{item.name[language]}</b>
+                  <span className="mt-1 block text-[15px] text-muted">{item.description[language]}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        }
-        label={{ en: "In the store", ko: "매장 상품" }}
-        title={{ en: "Everyday health, close to home", ko: "가까운 곳에서 챙기는 건강" }}
-      >
-        <p className="mt-[18px] max-w-[56ch]">
-          {isEnglish
-            ? "Stop in for the things you need between prescriptions. If you don’t see it, ask at the counter."
-            : "처방약 외에 필요한 것들도 들러서 챙겨 가세요. 찾는 물건이 안 보이면 계산대에 물어보세요."}
-        </p>
-        <ul className="mt-6 grid grid-cols-2 gap-x-7 gap-y-[22px] max-[560px]:grid-cols-1">
-          {shelf.map((item) => (
-            <li key={item.id} id={item.id} className="min-w-0 border-t-2 border-ink pt-3">
-              <span lang={otherLanguage} className="mb-0.5 block text-[14px] font-bold text-blue-dark">
-                {item.name[otherLanguage]}
-              </span>
-              <b className="block text-[17px] leading-[1.3]">{item.name[language]}</b>
-              <span className="mt-1 block text-[15px] text-muted">{item.description[language]}</span>
-            </li>
-          ))}
-        </ul>
-      </ServiceRow>
+        </div>
+      </section>
 
       <section aria-labelledby="services-band-heading" className="bg-blue py-11 text-white">
         <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-[18px] px-5">
           <h2 id="services-band-heading" className="text-[clamp(30px,3.6vw,44px)]">
             {isEnglish ? "Not sure if we carry it? Call and ask." : "찾는 상품이 있는지 궁금하세요? 전화로 물어보세요."}
           </h2>
-          <CallButton>{siteData.phone.display}</CallButton>
+          <a
+            href={siteData.phone.href}
+            className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-action-edge bg-action px-5 font-bold text-ink no-underline hover:bg-action-hover"
+          >
+            <PhoneIcon />
+            {siteData.phone.display}
+          </a>
         </div>
       </section>
     </>
