@@ -9,8 +9,12 @@ import { useId } from "react"
  */
 
 type StreetIllustrationProps = {
-  /** Full height on the homepage, a shorter strip on inner pages. */
-  variant?: "hero" | "compact"
+  /**
+   * "hero": the whole row, full width (homepage).
+   * "storefront": cropped to just the pharmacy; the parent sets its height
+   * and the width follows (inner page heroes).
+   */
+  variant?: "hero" | "storefront"
   /** The window neon dims when the pharmacy is closed. */
   status: "open" | "closed" | "unknown"
   /** Accessible description, in the current language. */
@@ -122,17 +126,19 @@ export default function StreetIllustration({
   const glow = `glow-${id}`
   const light = `light-${id}`
   const neonOpacity = status === "closed" ? 0.28 : 1
+  const isHero = variant === "hero"
 
   return (
     <svg
-      viewBox="0 -14 1200 334"
-      preserveAspectRatio="xMidYMax slice"
+      // The storefront crop keeps the pharmacy bay (x 396 to 804).
+      viewBox={isHero ? "0 -14 1200 334" : "396 -14 408 334"}
+      preserveAspectRatio={isHero ? "xMidYMax slice" : "xMidYMax meet"}
       role="img"
       aria-label={label}
-      className={`block w-full ${
-        variant === "hero"
-          ? "aspect-[1200/334] max-[760px]:aspect-auto max-[760px]:h-[240px] max-[560px]:h-[200px]"
-          : "h-[clamp(150px,14vw,210px)]"
+      className={`block ${
+        isHero
+          ? "w-full aspect-[1200/334] max-[760px]:aspect-auto max-[760px]:h-[240px] max-[560px]:h-[200px]"
+          : "h-full w-auto"
       }`}
     >
       <defs>
