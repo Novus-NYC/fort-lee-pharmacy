@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { Fragment, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import PharmacyLogo from "@/lib/components/pharmacy-logo"
+import RxBadge from "@/lib/components/rx-badge"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
@@ -86,24 +86,25 @@ export default function Navbar() {
           className="mr-auto flex min-w-0 flex-1 items-center gap-2 no-underline"
           onClick={closeMenu}
         >
-          <span className="flex h-9 w-9 shrink-0 sm:h-[38px] sm:w-[38px] [&>svg]:h-full [&>svg]:w-full">
-            <PharmacyLogo size={38} />
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span lang="ko" className="block whitespace-nowrap text-[15px] font-bold sm:text-base">
-              {siteData.name.ko}
-            </span>
-            {/* Wraps only between "Fort Lee Pharmacy" and "& Surgicals" on
-                phones. Hidden below 360px, where it cannot fit legibly. */}
-            <span lang="en" className="block text-[13px] text-white/85 max-[359px]:hidden">
-              {splitBusinessName(siteData.name.en).map((part, index) => (
-                <Fragment key={part}>
-                  {/* The space sits between the spans so the line can break there. */}
-                  {index > 0 && " "}
-                  <span className="whitespace-nowrap">{part}</span>
-                </Fragment>
-              ))}
-            </span>
+          {/* The red "Rx 포트리 약국" sign from the awning carries the Korean
+              name, so the English name sits beside it: "Fort Lee Pharmacy"
+              over "& Surgicals". On narrow phones the name wraps and drops
+              "& Surgicals" (under 480px); under 360px only the badge shows.
+              The link's label always gives the full name. */}
+          <RxBadge size="sm" />
+          <span lang="en" className="min-w-0 leading-[1.1] max-[359px]:hidden">
+            {splitBusinessName(siteData.name.en).map((part, index) => (
+              <span
+                key={part}
+                className={
+                  index === 0
+                    ? "block text-[15px] font-bold min-[480px]:whitespace-nowrap max-[479px]:text-[14px] sm:text-base"
+                    : "block text-[13px] font-medium text-white/85 max-[479px]:hidden"
+                }
+              >
+                {part}
+              </span>
+            ))}
           </span>
         </Link>
 

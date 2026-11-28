@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import PharmacyLogo from "@/lib/components/pharmacy-logo"
+import RxBadge from "@/lib/components/rx-badge"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
@@ -22,7 +22,6 @@ function ColumnLabel({ children }: { children: React.ReactNode }) {
 export default function Footer() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
-  const otherLanguage = isEnglish ? "ko" : "en"
   const status = describeStoreStatus(useStoreHoursStatus(), language)
 
   return (
@@ -30,14 +29,11 @@ export default function Footer() {
       <div className="mx-auto grid max-w-[var(--content-width)] grid-cols-[1.4fr_1fr_0.8fr] gap-x-12 gap-y-9 px-6 py-12 sm:px-8 max-[860px]:grid-cols-2 max-[560px]:grid-cols-1 max-[560px]:py-10">
         <div className="min-w-0 max-[860px]:col-span-2 max-[560px]:col-span-1">
           <Link href="/" className="inline-flex items-center gap-3 text-white no-underline">
-            <PharmacyLogo size={40} />
-            <span className="leading-tight">
-              <span lang={language} className="block text-[17px] font-extrabold">
-                {siteData.name[language]}
-              </span>
-              <span lang={otherLanguage} className="block text-[14px] text-white/75">
-                {siteData.name[otherLanguage]}
-              </span>
+            {/* The awning's "Rx 포트리 약국" sign, with the English name beside it. */}
+            <RxBadge />
+            <span lang="en" className="leading-[1.1]">
+              <span className="block text-[17px] font-bold">Fort Lee Pharmacy</span>
+              <span className="block text-[14px] text-white/80">&amp; Surgicals</span>
             </span>
           </Link>
           <p
