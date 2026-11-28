@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
+import { formatHoursRange } from "@/lib/store-hours"
 
 function MessageForm({
   asForm,
@@ -24,27 +25,6 @@ function MessageForm({
   )
 }
 
-const addressQuery = [
-  siteData.address.street,
-  siteData.address.city,
-  siteData.address.state,
-  siteData.address.postalCode,
-].join(", ")
-
-const mapEmbedUrl = new URL("https://www.google.com/maps")
-mapEmbedUrl.searchParams.set("q", addressQuery)
-mapEmbedUrl.searchParams.set("output", "embed")
-
-function formatHours(time: string, language: "en" | "ko") {
-  const [hourText, minute] = time.split(":")
-  const hourValue = Number(hourText)
-  const period = hourValue >= 12 ? "PM" : "AM"
-  const hour = hourValue % 12 || 12
-
-  return language === "en"
-    ? `${hour}:${minute} ${period}`
-    : `${period === "AM" ? "오전" : "오후"} ${hour}:${minute}`
-}
 
 export default function ContactSection({
   asForm = false,
@@ -110,11 +90,7 @@ export default function ContactSection({
               >
                 <dt>{hours.label[language]}</dt>
                 <dd className="m-0 text-right">
-                  {hours.opensAt && hours.closesAt
-                    ? `${formatHours(hours.opensAt, language)}–${formatHours(hours.closesAt, language)}`
-                    : isEnglish
-                      ? "Closed"
-                      : "휴무"}
+                  {formatHoursRange(hours, language)}
                 </dd>
               </div>
             ))}
@@ -211,7 +187,7 @@ export default function ContactSection({
                   ? "Google Maps showing Fort Lee Pharmacy at 1562 Lemoine Avenue"
                   : "1562 Lemoine Avenue 포트리 약국 위치 Google 지도"
               }
-              src={mapEmbedUrl.toString()}
+              src={siteData.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen

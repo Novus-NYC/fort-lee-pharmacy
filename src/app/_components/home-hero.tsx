@@ -6,42 +6,13 @@ import PhoneIcon from "@/lib/components/icons/phone-icon"
 import { useLanguage } from "@/lib/language-context"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { siteData } from "@/lib/site-data"
-
-const weekdayNames = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  ko: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
-}
-
-function formatStatusTime(time: string, language: "en" | "ko") {
-  const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/)
-  if (!match) return time
-
-  const [, hourText, minute, period] = match
-  const hour = (Number(hourText) % 12) + (period === "PM" ? 12 : 0)
-
-  return language === "ko"
-    ? `${hour < 12 ? "오전" : "오후"} ${hour % 12 || 12}:${minute}`
-    : `${hour % 12 || 12}:${minute} ${period}`
-}
+import { describeStoreStatus } from "@/lib/store-hours"
 
 export default function HomeHero() {
   const { language } = useLanguage()
   const storeStatus = useStoreHoursStatus()
   const isEnglish = language === "en"
-
-  const nextOpeningDay =
-    storeStatus?.nextOpeningDay === "today"
-      ? isEnglish
-        ? "today"
-        : "오늘"
-      : storeStatus?.nextOpeningDay === "tomorrow"
-        ? isEnglish
-          ? "tomorrow"
-          : "내일"
-        : storeStatus?.nextOpeningDay === null ||
-            storeStatus?.nextOpeningDay === undefined
-          ? ""
-          : weekdayNames[language][storeStatus.nextOpeningDay]
+  const statusText = describeStoreStatus(storeStatus, language)
 
   return (
     <section
@@ -95,19 +66,7 @@ export default function HomeHero() {
           <div
             className="absolute right-[-20px] top-[34%] z-10 grid w-28 justify-items-center gap-0.5 rounded-md border-2 border-white/95 bg-[#070d24] px-2 py-2 text-center shadow-[0_0_14px_#ff4d6d40]"
             role="status"
-            aria-label={
-              storeStatus
-                ? storeStatus.isOpen
-                  ? isEnglish
-                    ? `Open now, until ${formatStatusTime(storeStatus.closingTime, language)}`
-                    : `영업 중, ${formatStatusTime(storeStatus.closingTime, language)}까지`
-                  : isEnglish
-                    ? `Closed now, opens ${nextOpeningDay} at ${formatStatusTime(storeStatus.nextOpeningTime, language)}`
-                    : `영업 종료, ${nextOpeningDay} ${formatStatusTime(storeStatus.nextOpeningTime, language)} 오픈`
-                : isEnglish
-                  ? "Checking pharmacy hours"
-                  : "영업시간 확인 중"
-            }
+            aria-label={statusText.summary}
           >
             <span className="absolute -top-[55px] left-[14px] h-[54px] w-0.5 origin-bottom rotate-[48deg] bg-white/90" />
             <span className="absolute -top-[55px] right-[14px] h-[54px] w-0.5 origin-bottom rotate-[-48deg] bg-white/90" />
@@ -130,30 +89,10 @@ export default function HomeHero() {
                   : "border-white/40 text-white/70"
               }`}
             >
-              {storeStatus
-                ? storeStatus.isOpen
-                  ? isEnglish
-                    ? "OPEN"
-                    : "영업 중"
-                  : isEnglish
-                    ? "CLOSED"
-                    : "영업 종료"
-                : isEnglish
-                  ? "HOURS"
-                  : "영업시간"}
+              {statusText.label}
             </span>
             <span className="text-[12px] leading-tight text-white/90">
-              {storeStatus
-                ? storeStatus.isOpen
-                  ? isEnglish
-                    ? `Until ${formatStatusTime(storeStatus.closingTime, language)}`
-                    : `${formatStatusTime(storeStatus.closingTime, language)}까지`
-                  : isEnglish
-                    ? `Opens ${nextOpeningDay} at ${formatStatusTime(storeStatus.nextOpeningTime, language)}`
-                    : `${nextOpeningDay} ${formatStatusTime(storeStatus.nextOpeningTime, language)} 오픈`
-                : isEnglish
-                  ? "Checking hours"
-                  : "영업시간 확인 중"}
+              {statusText.detail || statusText.headline}
             </span>
           </div>
 

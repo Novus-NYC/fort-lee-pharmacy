@@ -2,36 +2,7 @@
 
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
-import { siteData, type BilingualText } from "@/lib/site-data"
-
-type ServiceId = (typeof siteData.services)[number]["id"]
-
-const serviceDetails: Record<ServiceId, BilingualText> = {
-  vaccines: {
-    en: "Placeholder: who can be vaccinated, what to bring, and current stock.",
-    ko: "임시: 접종 대상, 준비물, 재고 안내.",
-  },
-  prescriptions: {
-    en: "Placeholder: how to request refills and how long fills usually take.",
-    ko: "임시: 리필 요청 방법과 조제 소요 시간.",
-  },
-  "free-delivery": {
-    en: "Placeholder: delivery area, days, and how to arrange it.",
-    ko: "임시: 배달 지역, 요일, 신청 방법.",
-  },
-  "over-the-counter": {
-    en: "Placeholder: featured brands and categories.",
-    ko: "임시: 주요 브랜드와 품목.",
-  },
-  "medical-supplies": {
-    en: "Placeholder: sizing help, rentals, and insurance coverage.",
-    ko: "임시: 사이즈 상담, 대여, 보험 적용.",
-  },
-  "household-and-personal-care": {
-    en: "Placeholder: product categories.",
-    ko: "임시: 품목 안내.",
-  },
-}
+import { siteData } from "@/lib/site-data"
 
 export default function ServicesPageContent() {
   const { language } = useLanguage()
@@ -102,32 +73,34 @@ export default function ServicesPageContent() {
                   </p>
                 </div>
 
-                {/* expandable part: native <details> */}
-                <details className="group/dtl mt-auto border-t border-dashed border-white/25 pt-0.5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
-                    <span>
-                      {isEnglish
-                        ? `More about ${service.name.en.toLowerCase()}`
-                        : `${service.name.ko} 자세히 보기`}
-                    </span>
-                    <span aria-hidden="true" className="ml-auto text-2xl leading-none">
-                      <span className="group-open/dtl:hidden">+</span>
-                      <span className="hidden group-open/dtl:inline">−</span>
-                    </span>
-                  </summary>
+                {/* Expandable details, shown only once the client confirms them. */}
+                {service.details && (
+                  <details className="group/dtl mt-auto border-t border-dashed border-white/25 pt-0.5">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+                      <span>
+                        {isEnglish
+                          ? `More about ${service.name.en.toLowerCase()}`
+                          : `${service.name.ko} 자세히 보기`}
+                      </span>
+                      <span aria-hidden="true" className="ml-auto text-2xl leading-none">
+                        <span className="group-open/dtl:hidden">+</span>
+                        <span className="hidden group-open/dtl:inline">−</span>
+                      </span>
+                    </summary>
 
-                  <div className="animate-[services-reveal_350ms_ease] motion-reduce:animate-none">
-                    <p className="mb-[14px] mt-1 max-w-[60ch] text-[17px] leading-[1.55]">
-                      {serviceDetails[service.id][language]}
-                    </p>
-                    <a
-                      href={siteData.phone.href}
-                      className="inline-block rounded-[6px] border-2 border-current px-5 py-[11px] text-[15px] font-bold no-underline transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8FD3FF]"
-                    >
-                      {isEnglish ? "Ask the pharmacist" : "약사에게 문의"}
-                    </a>
-                  </div>
-                </details>
+                    <div className="animate-[services-reveal_350ms_ease] motion-reduce:animate-none">
+                      <p className="mb-[14px] mt-1 max-w-[60ch] text-[17px] leading-[1.55]">
+                        {service.details[language]}
+                      </p>
+                      <a
+                        href={siteData.phone.href}
+                        className="inline-block rounded-[6px] border-2 border-current px-5 py-[11px] text-[15px] font-bold no-underline transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8FD3FF]"
+                      >
+                        {isEnglish ? "Ask the pharmacist" : "약사에게 문의"}
+                      </a>
+                    </div>
+                  </details>
+                )}
               </article>
             ))}
           </div>
