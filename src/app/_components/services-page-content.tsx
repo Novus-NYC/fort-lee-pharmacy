@@ -39,8 +39,35 @@ const jumpLinks: { id: string; label: BilingualText }[] = [
   { id: "in-the-store", label: { en: "In the store", ko: "매장 상품" } },
 ]
 
-/* Items on the shelves: the services that aren't featured above. */
-const shelfIds = ["over-the-counter", "medical-supplies", "household-and-personal-care"]
+type ShelfItem = { id: string; name: BilingualText; description: BilingualText }
+
+function serviceById(id: string): ShelfItem {
+  const service = siteData.services.find((item) => item.id === id)
+  if (!service) throw new Error(`Missing service data: ${id}`)
+  return { id: service.id, name: service.name, description: service.description }
+}
+
+/*
+ * What's on the shelves. Korean health supplements get their own item here
+ * (a real draw for Korean-speaking neighbors, and on show at the counter),
+ * so over-the-counter gets a shorter description than in the services data.
+ */
+const shelf: ShelfItem[] = [
+  {
+    ...serviceById("over-the-counter"),
+    description: { en: "Medicines and vitamins.", ko: "의약품과 비타민." },
+  },
+  {
+    id: "korean-health-supplements",
+    name: { en: "Korean health supplements", ko: "한국 건강기능식품" },
+    description: {
+      en: "Supplements from Korean brands, at the counter.",
+      ko: "계산대에서 한국 브랜드 건강기능식품을 만나보세요.",
+    },
+  },
+  serviceById("medical-supplies"),
+  serviceById("household-and-personal-care"),
+]
 
 function CallButton({ children }: { children: ReactNode }) {
   return (
@@ -90,7 +117,6 @@ function ServiceRow({
 export default function ServicesPageContent() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
-  const shelf = siteData.services.filter((service) => shelfIds.includes(service.id))
   const otherLanguage = isEnglish ? "ko" : "en"
 
   return (
