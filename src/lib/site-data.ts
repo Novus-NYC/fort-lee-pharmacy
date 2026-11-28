@@ -60,7 +60,6 @@ export type Review = {
 export type SiteData = {
   name: BilingualText
   description: BilingualText
-  footerDescription: BilingualText
   phone: ContactNumber
   /** Fax is display-only: browsers and phones cannot open fax: links. */
   fax: { display: string }
@@ -72,8 +71,6 @@ export type SiteData = {
   languages: BilingualText
   paymentMethods: BilingualText
   insurance: BilingualText
-  /** Short facts for quick scanning, e.g. under the hero. */
-  quickFacts: BilingualText[]
   /** Owner's story for the About page. Omit until the client provides it. */
   aboutStory?: BilingualText
   /** Real Google reviews only. The reviews section is hidden while empty. */
@@ -99,10 +96,6 @@ export const siteData: SiteData = {
   description: {
     en: "A neighborhood pharmacy on Lemoine Avenue in Fort Lee, New Jersey.",
     ko: "뉴저지 포트리 르무안 애비뉴에 있는 동네 약국입니다.",
-  },
-  footerDescription: {
-    en: "Your neighborhood pharmacy in Fort Lee, in Korean and English.",
-    ko: "포트리 이웃을 위한 약국. 한국어와 영어로 모십니다.",
   },
   phone: {
     display: "201-346-9202",
@@ -268,11 +261,6 @@ export const siteData: SiteData = {
     en: "Medicare and Medicaid",
     ko: "메디케어와 메디케이드",
   },
-  quickFacts: [
-    { en: "Walk-in vaccines", ko: "예약 없는 예방접종" },
-    { en: "Free delivery", ko: "무료 배달" },
-    { en: "Korean and English", ko: "한국어 가능" },
-  ],
   reviews: [
     {
       author: "Larry T.",
