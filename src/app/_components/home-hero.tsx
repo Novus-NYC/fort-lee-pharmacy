@@ -3,6 +3,7 @@
 import PinIcon from "@/lib/components/icons/pin-icon"
 import PharmacyStorefrontIllustration from "@/lib/components/illustrations/pharmacy-storefront-illustration"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
+import StoreStatusLine from "@/lib/components/store-status-line"
 import { useLanguage } from "@/lib/language-context"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { siteData } from "@/lib/site-data"
@@ -73,28 +74,7 @@ export default function HomeHero() {
           </div>
 
           {/* Live status right under the actions it affects: call or come by. */}
-          <p role="status" className="mt-5 flex items-center gap-2 text-[16px] font-semibold text-white">
-            <span
-              aria-hidden="true"
-              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                statusText.state === "open"
-                  ? "bg-[#2F9E5B] shadow-[0_0_0_4px_#2F9E5B40]"
-                  : statusText.state === "closed"
-                    ? "bg-[#E05A4F] shadow-[0_0_0_4px_#E05A4F40]"
-                    : "bg-white/40"
-              }`}
-            />
-            <b
-              className={`font-extrabold ${
-                statusText.state === "open" ? "text-[#9EE6B9]" : statusText.state === "closed" ? "text-[#FFB3AB]" : ""
-              }`}
-            >
-              {statusText.headline}
-            </b>
-            {/* Leading space keeps "Open now · Until…" spaced for screen
-                readers; the flex gap handles it visually. */}
-            {statusText.detail && <span className="text-[#DFE5F5]">{` · ${statusText.detail}`}</span>}
-          </p>
+          <StoreStatusLine className="mt-5" />
         </div>
 
         <figure className="relative mx-auto w-[60%] max-w-[460px] rotate-[1.5deg] min-[821px]:w-full">
