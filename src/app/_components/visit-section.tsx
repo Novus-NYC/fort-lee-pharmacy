@@ -1,15 +1,11 @@
 "use client"
 
 import Image from "next/image"
-import { useId } from "react"
 import Reveal from "@/lib/components/reveal"
 import SectionHeading from "@/lib/components/section-heading"
-import { contactFormCopy, useContactForm, type ContactField } from "@/lib/hooks/use-contact-form"
+import ContactForm from "@/lib/components/contact-form"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
-
-const fieldClass =
-  "w-full rounded-md border-[1.5px] border-[#B9B2A4] bg-white px-[13px] py-[11px] text-ink focus:border-blue focus:shadow-[0_0_0_3px_#1E3FA833] focus:outline-none aria-[invalid=true]:border-alert"
 
 /*
  * Homepage "Visit or write": the real front door, how to find and reach us,
@@ -18,31 +14,6 @@ const fieldClass =
 export default function VisitSection() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
-  const formId = useId()
-  const form = useContactForm(formId, language)
-
-  const label = (field: ContactField, en: string, ko: string) => {
-    const props = form.fieldProps(field)
-    return (
-      <label htmlFor={props.id} className="mb-1.5 mt-3.5 block text-[15px] font-semibold">
-        {isEnglish ? en : ko}
-        {props.required && (
-          <span aria-hidden="true" className="text-alert">
-            {" "}*
-          </span>
-        )}
-      </label>
-    )
-  }
-
-  const error = (field: ContactField) => {
-    const message = form.errorFor(field)
-    return message ? (
-      <p id={form.errorId(field)} className="mt-1.5 text-[14px] font-semibold text-alert">
-        {message}
-      </p>
-    ) : null
-  }
 
   return (
     <section id="visit" aria-labelledby="visit-heading" className="bg-paper py-[88px] max-[860px]:py-[68px]">
@@ -128,53 +99,8 @@ export default function VisitSection() {
           </div>
         </div>
 
-        {/* noValidate: messages come from the shared hook in the page's
-            language; `required` still tells screen readers what's needed. */}
         <Reveal className="rounded-[10px] border border-line bg-cream p-[30px] max-[560px]:p-5">
-          <form noValidate onSubmit={form.handleSubmit}>
-            <h3
-              className={isEnglish ? "text-[32px] font-black leading-none" : "text-[24px] font-bold"}
-              style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
-            >
-              {isEnglish ? "Send us a message" : "메시지 보내기"}
-            </h3>
-            <p className="mb-1 mt-2 text-[15px] text-muted">{contactFormCopy.requiredNote[language]}</p>
-
-            <div className="grid grid-cols-2 gap-x-3.5 max-[560px]:grid-cols-1">
-              <div>
-                {label("name", "Name", "이름")}
-                <input type="text" autoComplete="name" className={fieldClass} {...form.fieldProps("name")} />
-                {error("name")}
-              </div>
-              <div>
-                {label("phone", "Phone", "전화번호")}
-                <input type="tel" autoComplete="tel" className={fieldClass} {...form.fieldProps("phone")} />
-                {error("phone")}
-              </div>
-            </div>
-            {label("email", "Email", "이메일")}
-            <input type="email" autoComplete="email" className={fieldClass} {...form.fieldProps("email")} />
-            {error("email")}
-            {label("message", "How can we help?", "무엇을 도와드릴까요?")}
-            <textarea rows={4} className={`${fieldClass} resize-y`} {...form.fieldProps("message")} />
-            {error("message")}
-
-            <p className="mt-2.5 text-[14px] text-muted">{contactFormCopy.healthNote[language]}</p>
-            <button
-              type="submit"
-              className="mt-[18px] inline-flex min-h-12 w-full items-center justify-center rounded-md border-2 border-action-edge bg-action font-bold text-ink hover:bg-action-hover"
-            >
-              {isEnglish ? "Send message" : "보내기"}
-            </button>
-            {/* Always rendered, so screen readers announce new messages. */}
-            <div role="status" className="mt-3.5 font-semibold">
-              {form.statusMessage && (
-                <p className={form.status === "invalid" ? "text-alert" : form.status === "sent" ? "text-ok" : "text-ink"}>
-                  {form.statusMessage}
-                </p>
-              )}
-            </div>
-          </form>
+          <ContactForm />
         </Reveal>
       </div>
     </section>
