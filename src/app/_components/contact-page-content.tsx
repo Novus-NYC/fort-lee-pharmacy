@@ -1,9 +1,11 @@
 "use client"
 
 import ContactSection from "@/app/_components/contact-section"
+import PageHero from "@/lib/components/page-hero"
 import Reveal from "@/lib/components/reveal"
 import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
+import { siteData } from "@/lib/site-data"
 
 const quickAnswers = [
   {
@@ -50,49 +52,58 @@ const quickAnswers = [
 
 export default function ContactPageContent() {
   const { language } = useLanguage()
+  const isEnglish = language === "en"
 
   return (
     <>
-      <header className="pt-11 pb-2">
-        <div className="mx-auto max-w-[1120px] px-[22px]">
-          <SectionHeading
-            id="contact-page-heading"
-            as="h1"
-            label={{ en: "Contact", ko: "문의" }}
-            title={{ en: "Visit, call, or write", ko: "방문, 전화, 문의" }}
-          />
-        </div>
-      </header>
+      <PageHero
+        id="contact-page-heading"
+        label={{ en: "Contact", ko: "문의" }}
+        title={{ en: "Visit, call, or write", ko: "방문, 전화, 문의" }}
+        lead={{ en: "We answer in Korean and English.", ko: "한국어와 영어로 답해 드립니다." }}
+        aside={
+          // The fastest way to reach the pharmacy, as big as the title.
+          <p className="grid justify-items-start gap-1.5 min-[821px]:justify-items-end">
+            <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#CFE0FF]">
+              {isEnglish ? "Call the pharmacy" : "약국 전화"}
+            </span>
+            <a
+              href={siteData.phone.href}
+              className="text-[clamp(40px,5vw,60px)] font-black leading-none text-white no-underline hover:text-[#FFD23F]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {siteData.phone.display}
+            </a>
+          </p>
+        }
+      />
 
       <ContactSection hideHeading />
 
-      <section
-        aria-labelledby="contact-faq-heading"
-        className="bg-[var(--color-paper)] py-11 text-[var(--color-navy)]"
-      >
-        <div className="mx-auto max-w-[1120px] px-[22px]">
+      <section aria-labelledby="contact-faq-heading" className="bg-[#FFFDF9] py-16 text-[var(--color-navy)] max-[820px]:py-12">
+        <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-14 px-[22px] max-[820px]:grid-cols-1 max-[820px]:gap-7">
           <SectionHeading
             id="contact-faq-heading"
             label={{ en: "FAQ", ko: "자주 묻는 질문" }}
             title={{ en: "Quick answers", ko: "빠른 답변" }}
             tone="dark"
-            className="mb-6"
           />
 
-          <div className="border-t-2 border-[#0A1230]/20">
+          <div className="border-b border-[#D9D2C3]">
             {quickAnswers.map((item, index) => (
-              <Reveal
-                as="details"
-                key={item.question.en}
-                index={index}
-                className="border-b-2 border-[#0A1230]/20 py-1.5"
-              >
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+              <Reveal as="details" key={item.question.en} index={index} className="group border-t border-[#D9D2C3]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold [&::-webkit-details-marker]:hidden">
                   {item.question[language]}
+                  <span
+                    aria-hidden="true"
+                    className="text-[26px] font-black leading-none text-[var(--color-blue)]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">–</span>
+                  </span>
                 </summary>
-                <p className="max-w-[60ch] pb-3 text-[16px] leading-relaxed">
-                  {item.answer[language]}
-                </p>
+                <p className="mb-[18px] max-w-[60ch] text-[16px] leading-relaxed text-[#4D5571]">{item.answer[language]}</p>
               </Reveal>
             ))}
           </div>
