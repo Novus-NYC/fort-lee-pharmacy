@@ -1,175 +1,281 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
+import type { ReactNode } from "react"
+import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
+import PhoneIcon from "@/lib/components/icons/phone-icon"
+import ServiceSpot, { type ServiceSpotName } from "@/lib/components/illustrations/service-spots"
+import PageHero from "@/lib/components/page-hero"
+import Reveal from "@/lib/components/reveal"
+import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
-import { siteData, type BilingualText } from "@/lib/site-data"
+import { siteData, type BilingualText, type Service } from "@/lib/site-data"
 
-type ServiceId = (typeof siteData.services)[number]["id"]
+const vaccines: { name: BilingualText; seasonal?: boolean }[] = [
+  { name: { en: "COVID-19 (Pfizer and Moderna)", ko: "코로나19 (화이자·모더나)" } },
+  { name: { en: "Flu", ko: "독감" }, seasonal: true },
+  { name: { en: "Shingles", ko: "대상포진" } },
+  { name: { en: "Pneumococcal", ko: "폐렴구균" } },
+  { name: { en: "Tdap (tetanus, diphtheria, whooping cough)", ko: "Tdap (파상풍·디프테리아·백일해)" } },
+]
 
-const serviceDetails: Record<ServiceId, BilingualText> = {
-  vaccines: {
-    en: "Placeholder: who can be vaccinated, what to bring, and current stock.",
-    ko: "임시: 접종 대상, 준비물, 재고 안내.",
+const deliveryFacts: { term: BilingualText; detail: BilingualText }[] = [
+  { term: { en: "Free", ko: "무료" }, detail: { en: "No delivery charge.", ko: "배달비가 없습니다." } },
+  {
+    term: { en: "Call to set up", ko: "전화로 신청" },
+    detail: { en: "Ask how delivery works for your area.", ko: "사시는 지역의 배달 방법을 문의하세요." },
   },
-  prescriptions: {
-    en: "Placeholder: how to request refills and how long fills usually take.",
-    ko: "임시: 리필 요청 방법과 조제 소요 시간.",
+  {
+    term: { en: "Korean and English", ko: "한국어 · 영어" },
+    detail: { en: "Arrange it in the language you prefer.", ko: "편한 언어로 신청하세요." },
   },
-  "free-delivery": {
-    en: "Placeholder: delivery area, days, and how to arrange it.",
-    ko: "임시: 배달 지역, 요일, 신청 방법.",
+]
+
+function serviceById(id: string): Service {
+  const service = siteData.services.find((item) => item.id === id)
+  if (!service) throw new Error(`Missing service data: ${id}`)
+  return service
+}
+
+type ShelfItem = { id: string; name: BilingualText; description: BilingualText }
+
+/*
+ * What's on the shelves. Korean health supplements get their own item here
+ * (a real draw for Korean-speaking neighbors, and on show at the counter),
+ * so over-the-counter gets a shorter description than in the services data.
+ * Ids match the homepage list, which links to /pages/services#<id>.
+ */
+const shelf: ShelfItem[] = [
+  { ...serviceById("over-the-counter"), description: { en: "Medicines and vitamins.", ko: "의약품과 비타민." } },
+  {
+    id: "korean-health-supplements",
+    name: { en: "Korean health supplements", ko: "한국 건강기능식품" },
+    description: {
+      en: "Supplements from Korean brands, at the counter.",
+      ko: "계산대에서 한국 브랜드 건강기능식품을 만나보세요.",
+    },
   },
-  "over-the-counter": {
-    en: "Placeholder: featured brands and categories.",
-    ko: "임시: 주요 브랜드와 품목.",
-  },
-  "medical-supplies": {
-    en: "Placeholder: sizing help, rentals, and insurance coverage.",
-    ko: "임시: 사이즈 상담, 대여, 보험 적용.",
-  },
-  "household-and-personal-care": {
-    en: "Placeholder: product categories.",
-    ko: "임시: 품목 안내.",
-  },
+  serviceById("medical-supplies"),
+  serviceById("household-and-personal-care"),
+]
+
+/** Small dotted list used inside the service cards. */
+function DotList({ items }: { items: { key: string; content: ReactNode }[] }) {
+  return (
+    <ul className="grid gap-2">
+      {items.map((item) => (
+        <li
+          key={item.key}
+          className="relative pl-4 font-semibold before:absolute before:left-0 before:top-[0.62em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-blue before:content-['']"
+        >
+          {item.content}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/*
+ * One service as a card: drawing, names, then its details on show. The cards
+ * sit side by side, so the three main services read at a glance. No call
+ * button per card: the navbar (and the phone bar) always has one.
+ */
+function ServiceCard({ id, index, children }: { id: ServiceSpotName; index: number; children: ReactNode }) {
+  const { language } = useLanguage()
+  const isEnglish = language === "en"
+  const otherLanguage = isEnglish ? "ko" : "en"
+  const service = serviceById(id)
+
+  return (
+    <Reveal
+      as="article"
+      id={id}
+      index={index}
+      className="flex min-w-0 flex-col rounded-lg border border-line bg-paper p-[26px] max-[560px]:p-5"
+    >
+      <ServiceSpot name={id} className="mb-5 max-w-[220px]" />
+      <span lang={otherLanguage} className="text-[15px] font-bold text-blue-dark">
+        {service.name[otherLanguage]}
+      </span>
+      <h2
+        id={`${id}-heading`}
+        className={isEnglish ? "mt-1 text-[32px] leading-none" : "mt-1 text-[24px] leading-[1.25]"}
+      >
+        {service.name[language]}
+      </h2>
+      {service.badge && (
+        <span className="mt-3 w-fit rounded-md border-[1.5px] border-blue px-3 py-0.5 text-[14px] font-bold text-blue">
+          {service.badge[language]}
+        </span>
+      )}
+      <div className="mt-4 flex-1 border-t border-line pt-4 text-[16px]">{children}</div>
+    </Reveal>
+  )
 }
 
 export default function ServicesPageContent() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
+  const otherLanguage = isEnglish ? "ko" : "en"
+  const t = (text: BilingualText) => text[language]
 
   return (
     <>
-      <header className="pt-11 pb-2">
-        <div className="mx-auto max-w-[1120px] px-[22px]">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-            <span aria-hidden="true" className="h-[2px] w-7 bg-current" />
-            {isEnglish ? "서비스" : "Services"}
-          </p>
-          <h1
-            className="text-[clamp(40px,6.5vw,76px)] font-extrabold leading-[1.05]"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish ? "What we can do for you" : "저희가 도와드립니다"}
-          </h1>
-        </div>
-      </header>
+      <PageHero
+        id="services-heading"
+        label={{ en: "Services", ko: "서비스" }}
+        title={{ en: "What we can do for you", ko: "저희가 도와드릴 수 있는 것들" }}
+        lead={{
+          en: "Questions about any of these? Ask the pharmacist, in Korean or English.",
+          ko: "궁금한 점은 약사에게 물어보세요. 한국어와 영어 모두 가능합니다.",
+        }}
+      />
 
-      <section
-        aria-label={isEnglish ? "Pharmacy services" : "약국 서비스"}
-        className="mt-6 w-full bg-[var(--color-blue)] py-11 text-white shadow-[0_0_0_100vmax(var(--color-blue))] [clip-path:inset(0_-100vmax)]"
-      >
-        <div className="mx-auto max-w-[1120px] px-[22px]">
-          <div className="mb-5">
-            <p className="mb-[14px] text-base">
+      {/* The three main services, side by side. */}
+      <section aria-label={isEnglish ? "Main services" : "주요 서비스"} className="bg-cream py-[72px] max-[860px]:py-14">
+        <div className="mx-auto grid max-w-content grid-cols-3 items-stretch gap-5 px-5 max-[980px]:max-w-[620px] max-[980px]:grid-cols-1">
+          <ServiceCard id="vaccines" index={0}>
+            <p className="mb-3 text-muted">
               {isEnglish
-                ? "Questions about any of these? Ask the pharmacist, in Korean or English."
-                : "궁금한 점은 약사에게 물어보세요. 한국어와 영어 모두 가능합니다."}
+                ? "No appointment needed. Call first if you want to check that a vaccine is in stock."
+                : "예약은 필요 없습니다. 원하시는 백신의 재고는 전화로 먼저 확인하실 수 있습니다."}
             </p>
-          </div>
-
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-            {siteData.services.map((service) => (
-              <article
-                key={service.id}
-                className="group/card flex h-full min-w-0 flex-col rounded-[4px] border border-white/25 border-t-[6px] border-t-[#8FD3FF] bg-[var(--color-navy)] p-[18px] transition-transform duration-300 hover:-translate-y-1"
-              >
-                {/* label / title / description: 6px apart, no min-heights */}
-                <div className="grid gap-1.5">
-                  <span className="text-[17px] font-extrabold text-[#8FD3FF]">
-                    {service.name[isEnglish ? "ko" : "en"]}
-                  </span>
-                  <h2
-                    className={`m-0 text-[32px] font-extrabold transition-transform duration-300 group-hover/card:translate-x-[6px] ${
-                      isEnglish ? "leading-[1.05]" : "leading-[1.2]"
-                    }`}
-                    style={{
-                      fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)",
-                    }}
-                  >
-                    {service.name[language]}
-                    {service.badge && (
-                      <span className="ml-[10px] inline-block rounded-full bg-white px-[9px] py-[3px] align-middle text-xs font-bold leading-normal text-[var(--color-blue)]">
-                        {service.badge[language]}
-                      </span>
+            <DotList
+              items={vaccines.map((vaccine) => ({
+                key: vaccine.name.en,
+                content: (
+                  <>
+                    {t(vaccine.name)}
+                    {vaccine.seasonal && (
+                      <span className="font-bold text-blue"> · {isEnglish ? "in season" : "접종 시즌"}</span>
                     )}
-                  </h2>
-                  <p className="m-0 max-w-[52ch] text-[17px] leading-[1.55]">
-                    {service.description[language]}
-                  </p>
+                  </>
+                ),
+              }))}
+            />
+          </ServiceCard>
+
+          <ServiceCard id="prescriptions" index={1}>
+            <DotList
+              items={[
+                { key: "new", content: isEnglish ? "New prescriptions" : "새 처방" },
+                { key: "refills", content: isEnglish ? "Refills" : "리필" },
+                { key: "transfers", content: isEnglish ? "Transfers from another pharmacy" : "다른 약국에서 이전" },
+              ]}
+            />
+            <dl className="mt-4 grid gap-2.5 border-t border-line pt-4">
+              <div>
+                <dt className={`text-[13px] font-bold text-muted ${isEnglish ? "uppercase tracking-[0.1em]" : ""}`}>
+                  {isEnglish ? "Insurance" : "보험"}
+                </dt>
+                <dd className="m-0">
+                  {isEnglish
+                    ? `${siteData.insurance.en}. Call to check your plan.`
+                    : `${siteData.insurance.ko}. 보험 적용은 전화로 확인하세요.`}
+                </dd>
+              </div>
+              <div>
+                <dt className={`text-[13px] font-bold text-muted ${isEnglish ? "uppercase tracking-[0.1em]" : ""}`}>
+                  {isEnglish ? "Payment" : "결제"}
+                </dt>
+                <dd className="m-0">{t(siteData.paymentMethods)}</dd>
+              </div>
+            </dl>
+            <Link
+              href="/#switch"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-blue underline-offset-4 hover:underline"
+            >
+              {isEnglish ? "How switching works" : "약국 옮기는 방법"}
+              <ArrowRightIcon />
+            </Link>
+          </ServiceCard>
+
+          <ServiceCard id="free-delivery" index={2}>
+            <p className="mb-3 text-muted">{t(serviceById("free-delivery").description)}</p>
+            <dl className="grid gap-2.5">
+              {deliveryFacts.map((fact) => (
+                <div key={fact.term.en}>
+                  <dt className="font-bold">{t(fact.term)}</dt>
+                  <dd className="m-0 text-muted">{t(fact.detail)}</dd>
                 </div>
+              ))}
+            </dl>
+          </ServiceCard>
+        </div>
+      </section>
 
-                {/* expandable part: native <details> */}
-                <details className="group/dtl mt-auto border-t border-dashed border-white/25 pt-0.5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
-                    <span>
-                      {isEnglish
-                        ? `More about ${service.name.en.toLowerCase()}`
-                        : `${service.name.ko} 자세히 보기`}
-                    </span>
-                    <span aria-hidden="true" className="ml-auto text-2xl leading-none">
-                      <span className="group-open/dtl:hidden">+</span>
-                      <span className="hidden group-open/dtl:inline">−</span>
-                    </span>
-                  </summary>
+      {/* In the store: real photos and what's on the shelves. */}
+      <section aria-labelledby="in-the-store-heading" className="bg-paper py-[84px] max-[860px]:py-16">
+        <div className="mx-auto grid max-w-content grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-center gap-14 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-8">
+          {/* Two real photos from the store, pinned up like snapshots. */}
+          <Reveal className="relative mx-auto h-[360px] w-full max-w-[440px] max-[560px]:h-[300px]">
+            <Image
+              src="/store-aisle.webp"
+              alt={
+                isEnglish
+                  ? "A store aisle lined with shelves of vitamins, supplements and over-the-counter medicine"
+                  : "비타민, 건강보조식품, 일반의약품이 진열된 매장 통로"
+              }
+              width={294}
+              height={220}
+              sizes="228px"
+              className="absolute left-[4%] top-0 w-[228px] -rotate-2 rounded border-[6px] border-white shadow-[0_6px_16px_rgba(10,18,48,0.12)] max-[560px]:w-[180px]"
+            />
+            <Image
+              src="/store-counter.webp"
+              alt={
+                isEnglish
+                  ? "The front counter with Korean health supplements and vitamins on display"
+                  : "한국 건강보조식품과 비타민이 진열된 계산대"
+              }
+              width={294}
+              height={220}
+              sizes="228px"
+              className="absolute bottom-0 right-[4%] w-[228px] rotate-2 rounded border-[6px] border-white shadow-[0_6px_16px_rgba(10,18,48,0.12)] max-[560px]:w-[180px]"
+            />
+          </Reveal>
 
-                  <div className="animate-[services-reveal_350ms_ease] motion-reduce:animate-none">
-                    <p className="mb-[14px] mt-1 max-w-[60ch] text-[17px] leading-[1.55]">
-                      {serviceDetails[service.id][language]}
-                    </p>
-                    <a
-                      href={siteData.phone.href}
-                      className="inline-block rounded-[6px] border-2 border-current px-5 py-[11px] text-[15px] font-bold no-underline transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8FD3FF]"
-                    >
-                      {isEnglish ? "Ask the pharmacist" : "약사에게 문의"}
-                    </a>
-                  </div>
-                </details>
-              </article>
-            ))}
+          <div className="min-w-0">
+            <SectionHeading
+              id="in-the-store-heading"
+              label={{ en: "In the store", ko: "매장 상품" }}
+              title={{ en: "Everyday health, close to home", ko: "가까운 곳에서 챙기는 건강" }}
+            />
+            <p className="mt-[18px] max-w-[56ch]">
+              {isEnglish
+                ? "Stop in for the things you need between prescriptions. If you don’t see it, ask at the counter."
+                : "처방약 외에 필요한 것들도 들러서 챙겨 가세요. 찾는 물건이 안 보이면 계산대에 물어보세요."}
+            </p>
+            <ul className="mt-6 grid grid-cols-2 gap-x-7 gap-y-[22px] max-[560px]:grid-cols-1">
+              {shelf.map((item) => (
+                <li key={item.id} id={item.id} className="min-w-0 border-t-2 border-ink pt-3">
+                  <span lang={otherLanguage} className="mb-0.5 block text-[14px] font-bold text-blue-dark">
+                    {item.name[otherLanguage]}
+                  </span>
+                  <b className="block text-[17px] leading-[1.3]">{item.name[language]}</b>
+                  <span className="mt-1 block text-[15px] text-muted">{item.description[language]}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="-mx-6 bg-[var(--color-paper)] px-6 py-[50px] text-[var(--color-navy)] shadow-[0_0_0_100vmax_var(--color-paper)] [clip-path:inset(0_-100vmax)]">
-        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-[22px]">
-          <h2
-            className="text-[clamp(28px,4vw,52px)] font-extrabold leading-tight"
-            style={{
-              fontFamily: isEnglish
-                ? "var(--font-display)"
-                : "var(--font-korean)",
-            }}
-          >
-            {isEnglish
-              ? "Moving your prescriptions to us?"
-              : "처방전을 옮기고 싶으신가요?"}
+      <section aria-labelledby="services-band-heading" className="bg-blue py-11 text-white">
+        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-[18px] px-5">
+          <h2 id="services-band-heading" className="text-[clamp(30px,3.6vw,44px)]">
+            {isEnglish ? "Not sure if we carry it? Call and ask." : "찾는 상품이 있는지 궁금하세요? 전화로 물어보세요."}
           </h2>
-          <Link
-            href="/#contact-home"
-            className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[var(--color-red)] px-4 py-2 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)]"
+          <a
+            href={siteData.phone.href}
+            className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-action-edge bg-action px-5 font-bold text-ink no-underline hover:bg-action-hover"
           >
-            {isEnglish ? "Message the pharmacy" : "약국에 문의하기"}
-          </Link>
+            <PhoneIcon />
+            {siteData.phone.display}
+          </a>
         </div>
       </section>
-
-      <style jsx global>{`
-        @keyframes services-reveal {
-          from {
-            opacity: 0;
-            transform: translateY(-6px);
-          }
-          to {
-            opacity: 1;
-            transform: none;
-          }
-        }
-
-      `}</style>
     </>
   )
 }

@@ -1,273 +1,102 @@
 "use client"
 
 import Link from "next/link"
-import PharmacyLogo from "@/lib/components/pharmacy-logo"
-import PhoneIcon from "@/lib/components/icons/phone-icon"
+import RxBadge from "@/lib/components/rx-badge"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
-import { siteData } from "@/lib/site-data"
 import { useLanguage } from "@/lib/language-context"
+import { siteData } from "@/lib/site-data"
+import { describeStoreStatus } from "@/lib/store-hours"
 
-const weekdayNames = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  ko: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
-}
+const linkClass = "text-white no-underline decoration-white/40 underline-offset-4 hover:underline"
 
-function formatTime(time: string, language: "en" | "ko") {
-  const match = time.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/)
-  if (!match) return time
-
-  const [, hourText, minute, period] = match
-  const hour = period
-    ? (Number(hourText) % 12) + (period === "PM" ? 12 : 0)
-    : Number(hourText)
-
-  if (language === "ko") {
-    const period = hour < 12 ? "오전" : "오후"
-    return `${period} ${hour % 12 || 12}:${minute}`
-  }
-
-  return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`
-}
-
-function FooterColumn({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
+function ColumnLabel({ children }: { children: React.ReactNode }) {
   return (
-    <section className="min-w-0 text-left lg:flex-none">
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-sky-300">
-        {title}
-      </h2>
-      {children}
-    </section>
+    <p className="mb-3 text-[14px] font-bold uppercase tracking-[0.12em] text-[#AEB7D0]">{children}</p>
   )
 }
 
 export default function Footer() {
   const { language } = useLanguage()
-  const hoursStatus = useStoreHoursStatus()
   const isEnglish = language === "en"
-  const hoursMessage = hoursStatus
-    ? hoursStatus.isOpen
-      ? isEnglish
-        ? `Open now · Until ${formatTime(hoursStatus.closingTime, language)}`
-        : `영업 중 · ${formatTime(hoursStatus.closingTime, language)}까지`
-      : hoursStatus.nextOpeningTime
-        ? isEnglish
-          ? `Closed now · Opens ${
-              hoursStatus.nextOpeningDay === "today"
-                ? "today"
-                : hoursStatus.nextOpeningDay === "tomorrow"
-                  ? "tomorrow"
-                  : hoursStatus.nextOpeningDay === null
-                    ? ""
-                    : weekdayNames.en[hoursStatus.nextOpeningDay]
-            } at ${formatTime(hoursStatus.nextOpeningTime, language)}`
-          : `영업 종료 · ${
-              hoursStatus.nextOpeningDay === "today"
-                ? "오늘"
-                : hoursStatus.nextOpeningDay === "tomorrow"
-                  ? "내일"
-                  : hoursStatus.nextOpeningDay === null
-                    ? ""
-                    : weekdayNames.ko[hoursStatus.nextOpeningDay]
-            } ${formatTime(hoursStatus.nextOpeningTime, language)} 오픈`
-        : isEnglish
-          ? "Closed now"
-          : "영업 종료"
-    : isEnglish
-      ? "Checking hours"
-      : "영업시간 확인 중"
-
-  const columnTitles = isEnglish
-    ? { visit: "Visit", hours: "Hours", contact: "Contact", explore: "Explore" }
-    : { visit: "방문", hours: "영업시간", contact: "연락처", explore: "둘러보기" }
+  const status = describeStoreStatus(useStoreHoursStatus(), language)
 
   return (
-    <footer className="relative bg-[linear-gradient(180deg,_#0f1f5c,_#060b20_55%)] text-white">
-      <div
-        aria-hidden="true"
-        className="h-[3px] bg-gradient-to-r from-[var(--color-blue)] via-[#3df0dc] to-[var(--color-coral)]"
-      />
-      <div className="mx-auto max-w-[var(--content-width)] px-6 pb-5 pt-10 sm:px-8 sm:pt-12">
-        <div className="rounded-2xl border border-white/[0.13] bg-white/[0.05] p-5 sm:p-6">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <Link
-                href="/"
-                className="inline-flex max-w-full items-center gap-2.5 no-underline"
-              >
-                <PharmacyLogo size={38} />
-                <span className="min-w-0">
-                  <span className="block truncate font-[var(--font-korean)] text-base font-extrabold leading-tight">
-                    {siteData.name[language]}
-                  </span>
-                  <span className="block truncate text-xs text-white/75">
-                    {siteData.name[isEnglish ? "ko" : "en"]}
-                  </span>
-                </span>
-              </Link>
-              <p className="mt-4 max-w-[42ch] text-sm text-white/75">
-                {siteData.footerDescription[language]}
-              </p>
-            </div>
+    <footer className="bg-ink text-[#E6E9F3]">
+      <div className="mx-auto grid max-w-content grid-cols-[1.4fr_1fr_0.8fr] gap-x-12 gap-y-9 px-5 py-12 max-[860px]:grid-cols-2 max-[560px]:grid-cols-1 max-[560px]:py-10">
+        <div className="min-w-0 max-[860px]:col-span-2 max-[560px]:col-span-1">
+          <Link
+            href="/"
+            aria-label={`${siteData.name.en} ${siteData.name.ko}`}
+            className="inline-flex items-center gap-3 text-white no-underline"
+          >
+            <RxBadge />
+            <span lang="en" className="leading-[1.1]">
+              <span className="block text-[17px] font-bold">Fort Lee Pharmacy</span>
+              <span className="block text-[14px] text-white/80">&amp; Surgicals</span>
+            </span>
+          </Link>
+          <p
+            className={`mt-5 max-w-[22ch] text-white ${
+              isEnglish ? "text-[26px] font-black leading-[1.1]" : "text-[21px] font-bold leading-[1.4]"
+            }`}
+            style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
+          >
+            {isEnglish
+              ? "Your neighborhood pharmacy, in your language."
+              : "우리 동네 약국, 우리말로 편하게."}
+          </p>
+        </div>
 
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href={siteData.phone.href}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-small)] bg-[var(--color-yellow)] px-4 py-2.5 text-sm font-bold text-[var(--color-navy)] no-underline hover:brightness-95 sm:flex-none"
-                  aria-label={
-                    isEnglish
-                      ? `Call ${siteData.phone.display}`
-                      : `${siteData.phone.display} 전화하기`
-                  }
-                >
-                  <PhoneIcon />
-                  {siteData.phone.display}
-                </a>
-                <Link
-                  href="/pages/contact"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[var(--radius-small)] border border-white/45 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:border-white sm:flex-none"
-                >
-                  {isEnglish ? "Message us" : "문의하기"}
+        <div className="min-w-0">
+          {/* The live status rides on the label row, like a small shop sign. */}
+          <ColumnLabel>{isEnglish ? "Visit" : "방문"}</ColumnLabel>
+          <address className="grid gap-2.5 text-[16px] not-italic leading-snug">
+            <a href={siteData.mapUrl} target="_blank" rel="noreferrer" className={linkClass}>
+              {siteData.address.street}
+              <br />
+              {siteData.address.city}, {siteData.address.state} {siteData.address.postalCode}
+            </a>
+            <a href={siteData.phone.href} className={`${linkClass} inline-flex min-h-10 w-fit items-center font-bold`}>
+              {siteData.phone.display}
+            </a>
+          </address>
+          {status.state !== "unknown" && (
+            <p className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 border-t border-white/15 pt-3 text-[15px]">
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 rounded-full ${status.state === "open" ? "bg-[#4ADE80]" : "bg-[#FF6B6B]"}`}
+              />
+              <b className={status.state === "open" ? "text-[#86EFAC]" : "text-[#FFA3A3]"}>{status.headline}</b>
+              {status.detail && <span className="col-start-2 text-[#C3C9DB]">{status.detail}</span>}
+            </p>
+          )}
+        </div>
+
+        <nav aria-label={isEnglish ? "Footer" : "하단 메뉴"} className="min-w-0">
+          <ColumnLabel>{isEnglish ? "Explore" : "바로가기"}</ColumnLabel>
+          <ul className="grid grid-cols-2 gap-x-6 text-[16px] min-[861px]:grid-cols-1">
+            {siteData.navigation.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={`${linkClass} inline-flex min-h-10 items-center`}>
+                  {item.label[language]}
                 </Link>
-              </div>
-              <div
-                className={`inline-flex w-fit max-w-full flex-wrap items-center gap-[10px] self-center rounded-full border-[1.5px] bg-[#0b1636] px-4 py-2 text-sm font-bold leading-tight text-white md:self-end sm:text-[15px] ${
-                  hoursStatus?.isOpen
-                    ? "border-[#3df0dc66]"
-                    : hoursStatus
-                      ? "border-[#ff4d6d66]"
-                      : "border-white/25"
-                }`}
-                role="status"
-                aria-live="polite"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-3 w-3 shrink-0 rounded-full ${
-                    hoursStatus
-                      ? hoursStatus.isOpen
-                        ? "bg-green-400 shadow-[0_0_10px_#4ade80]"
-                        : "bg-[var(--color-coral)]"
-                      : "bg-white/40"
-                  }`}
-                />
-                <span className="min-w-0">{hoursMessage}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
-        <div className="grid w-full grid-cols-1 gap-8 border-b border-white/15 px-6 py-7 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8 lg:flex lg:items-start lg:justify-between lg:gap-0">
-          <FooterColumn title={columnTitles.visit}>
-            <address className="text-sm not-italic leading-relaxed text-white/75">
-              <a
-                href={siteData.mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
-              >
-                {siteData.address.street}
-                <br />
-                {siteData.address.city}, {siteData.address.state} {siteData.address.postalCode}
-              </a>
-            </address>
-          </FooterColumn>
-
-          <FooterColumn title={columnTitles.hours}>
-            <dl className="text-sm">
-              {siteData.hours.map((hour) => (
-                <div
-                  key={hour.label.en}
-                  className="flex justify-between gap-3 border-b border-white/15 py-2 first:pt-0 last:border-b-0"
-                >
-                  <dt
-                    className={
-                      hoursStatus?.todayScheduleLabel?.en === hour.label.en
-                        ? "text-[#3df0dc]"
-                        : "text-white/75"
-                    }
-                  >
-                    {hour.label[language]}
-                    {hoursStatus?.todayScheduleLabel?.en === hour.label.en && (
-                      <span className="ml-1 font-normal">
-                        · {isEnglish ? "today" : "오늘"}
-                      </span>
-                    )}
-                  </dt>
-                  <dd
-                    className={`m-0 text-right font-semibold ${
-                      hoursStatus?.todayScheduleLabel?.en === hour.label.en
-                        ? "text-[#3df0dc]"
-                        : "text-white/90"
-                    }`}
-                  >
-                    {hour.opensAt && hour.closesAt
-                      ? `${formatTime(hour.opensAt, language)}–${formatTime(hour.closesAt, language)}`
-                      : isEnglish
-                        ? "Closed"
-                        : "휴무"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </FooterColumn>
-
-          <FooterColumn title={columnTitles.contact}>
-            <div className="flex flex-col items-start gap-2 text-sm text-white/75">
-              <a
-                href={siteData.phone.href}
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
-              >
-                {isEnglish ? "Phone" : "전화"}: {siteData.phone.display}
-              </a>
-              <a
-                href={siteData.fax.href}
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
-              >
-                {isEnglish ? "Fax" : "팩스"}: {siteData.fax.display}
-              </a>
-              <a
-                href={`mailto:${siteData.email}`}
-                className="break-all underline decoration-white/25 underline-offset-4 hover:text-white"
-              >
-                {isEnglish ? "Email" : "이메일"}: {siteData.email}
-              </a>
-            </div>
-          </FooterColumn>
-
-          <FooterColumn title={columnTitles.explore}>
-            <nav aria-label={isEnglish ? "Footer navigation" : "푸터 탐색"}>
-              <ul className="flex w-full flex-col items-stretch gap-2 text-sm text-white/75">
-                {siteData.navigation.map((item) => (
-                  <li key={item.href} className="w-full">
-                    <Link
-                      href={item.href}
-                      className="block w-full text-left hover:text-white hover:underline"
-                    >
-                      {item.label[language]}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </FooterColumn>
-        </div>
-
-        <div className="flex flex-col gap-2 pt-4 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-x-6 px-5 py-3 text-[14px] text-[#C3C9DB]">
           <span>
-            © 2026 {siteData.name[language]} · {siteData.name[isEnglish ? "ko" : "en"]}
+            © {new Date().getFullYear()} {siteData.name.en} ·{" "}
+            <span lang="ko">{siteData.name.ko}</span>
           </span>
           <a
             href={siteData.novusUrl}
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-2 hover:text-white"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
           >
             Made by Novus
           </a>

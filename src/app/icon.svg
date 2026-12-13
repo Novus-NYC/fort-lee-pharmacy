@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#9B3B35"/>
+  <rect x="2.5" y="2.5" width="43" height="43" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="24" y="34" text-anchor="middle" font-size="28" font-weight="800" fill="#FFFFFF" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">약</text>
+</svg>

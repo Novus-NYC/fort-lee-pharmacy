@@ -3,6 +3,8 @@ export type BilingualText = {
   ko: string
 }
 
+export type Language = keyof BilingualText
+
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export type BusinessHour = {
@@ -17,6 +19,9 @@ export type Service = {
   name: BilingualText
   description: BilingualText
   badge?: BilingualText
+  /** Shorter name for small labels, e.g. "More about household items". */
+  shortName?: BilingualText
+  details?: BilingualText
 }
 
 export type NavigationItem = {
@@ -36,12 +41,29 @@ export type Address = {
   postalCode: string
 }
 
+export type Review = {
+  /** First name and last initial, as shown on Google. */
+  author: string
+  /** Month and year, e.g. { en: "October 2026", ko: "2026년 10월" }. */
+  date: BilingualText
+  rating: 1 | 2 | 3 | 4 | 5
+  /** The review exactly as written, in its original language. */
+  quote: string
+  quoteLanguage: Language
+  /**
+   * A faithful translation into the other language, written and checked by
+   * a person (never machine-translated live). Shown on request, labelled.
+   */
+  translation?: string
+}
+
 export type SiteData = {
   name: BilingualText
   description: BilingualText
   footerDescription: BilingualText
   phone: ContactNumber
-  fax: ContactNumber
+  /** Fax is display-only: browsers and phones cannot open fax: links. */
+  fax: { display: string }
   email: string
   address: Address
   hours: BusinessHour[]
@@ -49,12 +71,27 @@ export type SiteData = {
   navigation: NavigationItem[]
   languages: BilingualText
   paymentMethods: BilingualText
+  insurance: BilingualText
+  /** Short facts for quick scanning, e.g. under the hero. */
+  quickFacts: BilingualText[]
+  /** Owner's story for the About page. Omit until the client provides it. */
+  aboutStory?: BilingualText
+  /** Real Google reviews only. The reviews section is hidden while empty. */
+  reviews: Review[]
+  googleRating?: { rating: number; count: number }
   mapUrl: string
+  mapEmbedUrl: string
   storefrontImage: string
   novusUrl: string
+  /** Canonical site address, used for metadata, sitemap and structured data. */
+  siteUrl: string
 }
 
-export const siteData = {
+/** Searching the business name shows its Google listing, not just the street address. */
+const mapQuery =
+  "Fort Lee Pharmacy & Surgicals, 1562 Lemoine Ave, Fort Lee, NJ 07024"
+
+export const siteData: SiteData = {
   name: {
     en: "Fort Lee Pharmacy & Surgicals",
     ko: "포트리 약국",
@@ -69,11 +106,10 @@ export const siteData = {
   },
   phone: {
     display: "201-346-9202",
-    href: "tel:2013469202",
+    href: "tel:+12013469202",
   },
   fax: {
     display: "201-346-9212",
-    href: "fax:2013469212",
   },
   email: "fortleepharmacy@gmail.com",
   address: {
@@ -177,6 +213,10 @@ export const siteData = {
         en: "Household & personal care",
         ko: "생활용품",
       },
+      shortName: {
+        en: "Household items",
+        ko: "생활용품",
+      },
       description: {
         en: "Everyday essentials close to home.",
         ko: "집 가까이에서 만나는 생활필수품.",
@@ -217,12 +257,56 @@ export const siteData = {
     en: "Korean and English",
     ko: "한국어 및 영어",
   },
+  // Needs client confirmation (cash, other cards, HSA/FSA?).
   paymentMethods: {
     en: "Visa and Mastercard",
     ko: "Visa 및 Mastercard",
   },
-  mapUrl:
-    "https://www.google.com/maps/search/?api=1&query=1562+Lemoine+Avenue+Fort+Lee+NJ+07024",
+  // Needs client confirmation. The mentor suggested "Most insurance plans
+  // accepted, call to check yours" if the owner agrees.
+  insurance: {
+    en: "Medicare and Medicaid",
+    ko: "메디케어와 메디케이드",
+  },
+  quickFacts: [
+    { en: "Walk-in vaccines", ko: "예약 없는 예방접종" },
+    { en: "Free delivery", ko: "무료 배달" },
+    { en: "Korean and English", ko: "한국어 가능" },
+  ],
+  reviews: [
+    {
+      author: "Larry T.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote:
+        "Treated ALWAYS like we are their most important customer... (not just a 'number'). Pharmacist Miss Lee, is a 12 out of 10. Personalized, attentive, caring customer service...at its B E S T !!!",
+      quoteLanguage: "en",
+      translation:
+        "항상 저희를 가장 중요한 고객처럼 대해 주십니다... ('번호'가 아니라요). 이 약사님은 10점 만점에 12점입니다. 세심하고 친절한 정성 어린 서비스... 최고입니다!!!",
+    },
+    {
+      author: "Peter K.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote: "항상 친절하고 전문적인 지식으로 잘 설명하고 정말 감사합니다",
+      quoteLanguage: "ko",
+      translation:
+        "Always kind, and explains everything clearly with expert knowledge. Thank you so much.",
+    },
+    {
+      author: "Mimi J.",
+      date: { en: "November 2026", ko: "2026년 11월" },
+      rating: 5,
+      quote:
+        "여기 약국직원들 너무 다 친절하세여!!! 일루오세요!! 여기 없는게 없습니다 🩷",
+      quoteLanguage: "ko",
+      translation: "The staff here are all so kind!!! Come here!! They have everything 🩷",
+    },
+  ],
+  googleRating: { rating: 4.9, count: 34 },
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`,
+  mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`,
   storefrontImage: "/storefront.webp",
   novusUrl: "https://novusnyc.org",
-} satisfies SiteData
+  siteUrl: "https://fort-lee-pharmacy.vercel.app",
+}

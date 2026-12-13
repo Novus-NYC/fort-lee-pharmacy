@@ -14,8 +14,8 @@
   --color-muted: #aeb6d1;
   --color-border: rgb(255 255 255 / 25%);
 
-  --font-display: "Big Shoulders Display", var(--font-big-shoulders),
-    "Noto Sans KR", sans-serif;
+  --font-display: var(--font-big-shoulders), var(--font-noto-sans-kr),
+    sans-serif;
   --font-body: var(--font-instrument-sans), var(--font-noto-sans-kr), sans-serif;
   --font-korean: var(--font-noto-sans-kr), sans-serif;
 
@@ -55,12 +55,23 @@ body {
   min-height: 100%;
 }
 
+/* Storefront theme: a light "paper" street, the blue awning, one dark footer. */
 body {
-  background: var(--color-navy);
-  color: var(--color-white);
+  background: #f3efe6;
+  color: #0a1230;
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.55;
+  line-height: 1.6;
+  /* Only Big Shoulders has an opsz axis; 72 is its "Display" cut. */
+  font-variation-settings: "opsz" 72;
+}
+
+/* The phone bottom bar (Call / Directions) is fixed; keep page content
+   clear of it. */
+@media (max-width: 560px) {
+  body {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 * {
@@ -73,19 +84,35 @@ body {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1.05;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
 }
 
-body.ko h1,
-body.ko h2,
-body.ko h3 {
-  font-family: var(--font-korean);
+h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
   line-height: 1.2;
+}
+
+h1:lang(ko),
+h2:lang(ko) {
+  font-family: var(--font-korean);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+/* Korean is read in word chunks: only wrap at spaces, never mid-word.
+   Applies to the whole page in Korean mode and to any lang="ko" phrase. */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -107,33 +134,70 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Two-tone ring: a navy inner ring fills the offset gap, a yellow outer
+   ring sits outside it. One of the two always contrasts with the
+   background, whether it is navy, blue, paper or white. */
 :focus-visible {
   outline: 3px solid var(--color-yellow);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-navy);
 }
 
-.site-nav {
-  position: relative;
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--color-yellow);
+  color: var(--color-navy);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
 }
 
-.site-nav::after {
+.skip-link:focus {
+  transform: none;
+}
+
+/* Scalloped edge under the blue awning (navbar). Give the element a
+   position (sticky/relative) yourself; this only draws the scallops. */
+.awning-edge::after {
   position: absolute;
   top: 100%;
   right: 0;
   left: 0;
-  height: 14px;
-  background: radial-gradient(
-      circle at 14px 0,
-      var(--color-blue) 13px,
-      transparent 14px
-    )
-    0 0 / 28px 14px repeat-x;
+  height: 10px;
+  background: radial-gradient(circle at 10px 0, #1e3fa8 9.5px, transparent 10px)
+    0 0 / 20px 10px repeat-x;
   content: "";
   pointer-events: none;
+}
+
+/* Scroll reveal (see lib/components/reveal.tsx). The attribute is only set
+   by JavaScript, and only on elements below the fold, so server-rendered
+   content is never dimmed. */
+[data-reveal] {
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+[data-reveal="pending"] {
+  opacity: 0.4;
+  transform: translateY(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  [data-reveal],
+  [data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
