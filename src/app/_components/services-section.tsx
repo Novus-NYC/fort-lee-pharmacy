@@ -47,7 +47,7 @@ export default function ServicesSection() {
                 }`}
               >
                 {hasServiceSpot(service.id) && (
-                  <div className={isLead ? "max-w-[300px] max-[560px]:max-w-[200px]" : "flex-[0_0_150px] max-[560px]:flex-[0_0_96px]"}>
+                  <div className={isLead ? "max-w-[300px] max-[560px]:max-w-[200px]" : "flex-[0_0_clamp(92px,10vw,150px)] max-[560px]:flex-[0_0_96px] max-[380px]:flex-[0_0_68px]"}>
                     <ServiceSpot name={service.id} />
                   </div>
                 )}
@@ -59,7 +59,7 @@ export default function ServicesSection() {
                     {service.name[otherLanguage]}
                   </span>
                   <h3
-                    className={isEnglish ? "text-[32px] font-black leading-none" : "text-[24px] font-bold leading-[1.25]"}
+                    className={isEnglish ? "break-words text-[32px] font-black leading-none max-[560px]:text-[25px] max-[380px]:text-[22px]" : "text-[24px] font-bold leading-[1.25]"}
                     style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
                   >
                     {/* The link covers the whole card; only its name is announced. */}

@@ -117,15 +117,15 @@ export default function Navbar() {
           <Link
             href="/"
             aria-label={`${siteData.name.en} ${siteData.name.ko}, ${text.home}`}
-            className="mr-auto flex min-w-0 items-center gap-2.5 no-underline sm:gap-3"
+            className="mr-auto flex min-w-0 items-center gap-2.5 no-underline max-[360px]:gap-1.5 sm:gap-3"
             onClick={closeMenu}
           >
             <RxBadge size="sm" />
             <span lang="en" className="min-w-0 leading-[1.1]">
-              <span className="block text-[15px] font-bold sm:text-base">
+              <span className="block text-[15px] font-bold max-[360px]:text-[13px] sm:text-base">
                 Fort Lee Pharmacy
               </span>
-              <span className="block text-[13px] font-medium text-white/85">
+              <span className="block whitespace-nowrap text-[13px] font-medium text-white/85 max-[360px]:text-[11px]">
                 &amp; Surgicals
               </span>
             </span>

@@ -7,18 +7,14 @@ import { siteData } from "@/lib/site-data"
 import { getPharmacyStructuredData } from "@/lib/structured-data"
 
 import {
-  Big_Shoulders,
+  Bricolage_Grotesque,
   Instrument_Sans,
   Noto_Sans_KR,
 } from "next/font/google"
 
-// Variable font with the optical-size axis. globals.css pins opsz to 72,
-// which matches the former "Big Shoulders Display" family.
-const displayFont = Big_Shoulders({
+const displayFont = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-big-shoulders",
-  axes: ["opsz"],
-  adjustFontFallback: false,
+  variable: "--font-bricolage",
 })
 
 const bodyFont = Instrument_Sans({
