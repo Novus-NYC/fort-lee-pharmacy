@@ -1,0 +1,26 @@
+/* The storefront shutter rolls into its awning. The photo and caption
+   have their final dimensions from the first paint. */
+.window {
+  border-top: 5px solid var(--color-blue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .window > div::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--color-blue) 0 13px,
+      var(--color-navy) 13px 15px
+    );
+    content: "";
+    pointer-events: none;
+    transform: translateY(-100%);
+    animation: storefront-shutter 660ms cubic-bezier(.22, .75, .28, 1) both;
+  }
+}
+
+@keyframes storefront-shutter {
+  from { transform: translateY(-68%); }
+  to { transform: translateY(-100%); }
+}

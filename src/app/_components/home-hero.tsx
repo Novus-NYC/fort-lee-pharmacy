@@ -1,69 +1,58 @@
 "use client"
 
-import StreetIllustration from "@/lib/components/illustrations/street-illustration"
+import Image from "next/image"
+import Link from "next/link"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
 import PinIcon from "@/lib/components/icons/pin-icon"
 import { useStoreHoursStatus } from "@/lib/hooks/use-store-hours-status"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
-import { describeStoreStatus, formatHoursRange } from "@/lib/store-hours"
+import { describeStoreStatus } from "@/lib/store-hours"
+import styles from "./home-hero.module.css"
 
-/*
- * Street-level hero: the headline in both languages, Call and Directions,
- * and the pharmacy's hours sign hanging from the awning. Below it, the
- * storefront row on Lemoine Avenue, whose window neon follows the live hours.
- */
+const headline = {
+  en: "Your pharmacy, in your language.",
+  ko: "우리 동네 약국, 우리말로 편하게.",
+}
+
 export default function HomeHero() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
   const otherLanguage = isEnglish ? "ko" : "en"
-  const hoursStatus = useStoreHoursStatus()
-  const status = describeStoreStatus(hoursStatus, language)
-
-  const headline = {
-    en: "Your neighborhood pharmacy, in your language.",
-    ko: "우리 동네 약국, 우리말로 편하게.",
-  }
+  const status = describeStoreStatus(useStoreHoursStatus(), language)
 
   return (
-    <section
-      aria-labelledby="home-hero-heading"
-      className="relative isolate overflow-hidden pt-16 max-[560px]:pt-9"
-    >
-      {/* A still morning sky (no looping animation). */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(34%_38%_at_22%_28%,#C9D8FF,transparent_70%),radial-gradient(30%_34%_at_80%_22%,#BFF3EC99,transparent_70%),radial-gradient(34%_40%_at_64%_70%,#FFD4DC66,transparent_72%),linear-gradient(180deg,#E3EAF9_0%,#EEF0F4_50%,#F3EFE6_78%)]"
-      />
-
-      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-12 px-5 pb-10 max-[760px]:grid-cols-1 max-[980px]:gap-8 max-[560px]:gap-5 max-[560px]:pb-6">
-        <div className="min-w-0 pt-2 max-[980px]:pt-0">
-          <h1
-            id="home-hero-heading"
-            className="max-w-[16ch] text-[clamp(44px,6.2vw,80px)]"
+    <section aria-labelledby="home-hero-heading" className="border-b border-line bg-paper">
+      <div className="mx-auto grid max-w-content items-center gap-8 px-5 py-8 sm:py-12 md:grid-cols-[1.05fr_1fr] md:gap-9 lg:gap-12 lg:py-14">
+        <div className="min-w-0">
+          <a
+            href={siteData.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-blue-dark underline-offset-4 hover:underline"
           >
+            <PinIcon className="h-[18px] w-[18px] text-brand" />
+            {siteData.address.street}, {siteData.address.city}
+          </a>
+          <h1 id="home-hero-heading" className="mt-3 text-[clamp(42px,6vw,84px)]">
             {headline[language]}
           </h1>
           <p
             lang={otherLanguage}
-            className={`mt-3 text-blue-dark ${
-              isEnglish
-                ? "text-[clamp(18px,2vw,22px)] font-medium"
-                : "text-[clamp(20px,2.2vw,26px)] font-extrabold"
-            }`}
+            className="mt-3 text-[clamp(18px,2vw,24px)] font-bold leading-snug text-blue-dark"
             style={{ fontFamily: isEnglish ? "var(--font-korean)" : "var(--font-display)" }}
           >
             {headline[otherLanguage]}
           </p>
-          <p className="my-6 max-w-[52ch] text-[19px] max-[560px]:my-4 max-[560px]:text-[17px]">
+          <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed sm:text-[19px]">
             {isEnglish
               ? "Prescriptions, walk-in vaccines and medical supplies. We speak Korean and English."
               : "처방전, 예약 없는 예방접종, 의료용품까지. 한국어와 영어로 도와드립니다."}
           </p>
-          <div id="hero-actions" className="flex flex-wrap gap-3 max-[560px]:grid max-[560px]:grid-cols-2">
+          <div id="hero-actions" className="mt-5 grid grid-cols-2 gap-3 min-[561px]:flex min-[561px]:flex-wrap">
             <a
               href={siteData.phone.href}
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-action-edge bg-action px-6 text-[16px] font-bold text-ink no-underline hover:bg-action-hover max-[560px]:px-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-action-edge bg-action px-3 font-bold no-underline hover:bg-action-hover min-[561px]:px-5"
             >
               <PhoneIcon />
               {isEnglish ? (
@@ -77,114 +66,47 @@ export default function HomeHero() {
               href={siteData.mapUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-ink px-6 text-[16px] font-bold text-ink no-underline hover:bg-ink hover:text-white max-[560px]:px-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-ink px-3 font-bold no-underline hover:bg-ink hover:text-white min-[561px]:px-5"
             >
-              <PinIcon />
-              {isEnglish ? (
-                <>
-                  <span className="max-[560px]:hidden">Get directions</span>
-                  <span className="hidden max-[560px]:inline">Directions</span>
-                </>
-              ) : "길찾기"}
+              {isEnglish ? "Directions" : "길찾기"}
+              <span aria-hidden="true">↗</span>
             </a>
+          </div>
+          <div className="mt-5 flex items-center gap-x-4 border-t border-line pt-2.5 text-[14px]">
+            <p role="status" className="flex items-start gap-2 font-semibold">
+              <span
+                aria-hidden="true"
+                className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${
+                  status.state === "open" ? "bg-ok" : status.state === "closed" ? "bg-alert" : "bg-muted"
+                }`}
+              />
+              <span>{status.summary}</span>
+            </p>
+            <Link href="/#visit" className="inline-flex min-h-11 shrink-0 items-center font-bold text-blue-dark underline underline-offset-4 hover:text-brand">
+              {isEnglish ? "Store hours" : "영업시간"}
+            </Link>
           </div>
         </div>
 
-        {/* The hours sign hangs from the awning on two chains, with a soft
-            offset block behind it. On narrow screens it sits in the flow. */}
-        <div className="relative -mt-16 pr-[18px] pt-24 max-[760px]:mt-0 max-[760px]:max-w-[460px] max-[760px]:pt-0 max-[560px]:pr-2.5">
-          <span
-            aria-hidden="true"
-            className="absolute bottom-[-18px] left-[18px] right-0 top-[114px] rounded-[10px] bg-blue-soft max-[760px]:top-[18px] max-[560px]:bottom-[-10px] max-[560px]:left-2.5 max-[560px]:top-2.5"
-          />
-          <aside
-            aria-label={isEnglish ? "Hours and location" : "영업시간과 위치"}
-            className="relative rounded-[10px] border-[6px] border-[#1A2440] bg-[#0B1226] px-6 pb-5 pt-6 text-[#E8ECF7] min-[761px]:max-[980px]:px-4 shadow-[0_22px_44px_rgba(10,18,48,0.22)] max-[560px]:px-[18px] max-[560px]:pb-4 max-[560px]:pt-3.5"
-          >
-            {["left-[24%]", "right-[24%]"].map((side) => (
-              <span
-                key={side}
-                aria-hidden="true"
-                className={`absolute bottom-full mb-1.5 h-24 w-[3px] bg-[repeating-linear-gradient(180deg,#5B6275_0_7px,transparent_7px_10px)] max-[760px]:hidden ${side}`}
-              />
-            ))}
-
-            <p
-              role="status"
-              className="mb-4 grid gap-1 border-b border-dashed border-white/20 pb-4 max-[560px]:mb-3 max-[560px]:pb-3"
-            >
-              <span
-                className={`leading-[0.9] tracking-[0.08em] ${
-                  isEnglish ? "text-[54px] font-black max-[560px]:text-[36px]" : "text-[40px] font-bold max-[560px]:text-[32px]"
-                } ${
-                  status.state === "open"
-                    ? "text-[#C8FFDE] [text-shadow:0_0_6px_#3DF0DC,0_0_18px_#3DF0DC99]"
-                    : status.state === "closed"
-                      ? "text-[#FFD0D8] [text-shadow:0_0_6px_#FF4D6D,0_0_18px_#FF4D6D99]"
-                      : "text-white/60"
-                }`}
-                style={{ fontFamily: isEnglish ? "var(--font-display)" : "var(--font-korean)" }}
-              >
-                {status.label}
-              </span>
-              <span className="text-[16px] font-semibold text-[#CFD6EA]">
-                {status.detail || status.headline}
-              </span>
-            </p>
-
-            <dl className="grid tabular-nums max-[560px]:hidden">
-              {siteData.hours.map((hours) => {
-                const isToday =
-                  hoursStatus !== null && hours.days.includes(hoursStatus.today)
-                return (
-                  <div
-                    key={hours.label.en}
-                    className={`flex justify-between gap-3 py-[7px] text-[15.5px] ${
-                      isToday ? "text-action" : "text-[#AEB7D0]"
-                    }`}
-                  >
-                    <dt className={isToday ? "font-bold" : ""}>
-                      {hours.label[language]}
-                      {isToday && <span className="font-bold"> · {isEnglish ? "Today" : "오늘"}</span>}
-                    </dt>
-                    <dd className="m-0 font-semibold text-white">
-                      {formatHoursRange(hours, language)}
-                    </dd>
-                  </div>
-                )
-              })}
-            </dl>
-
-            <p className="mt-4 text-[15px] font-semibold leading-[1.45] text-white max-[560px]:mt-0">
-              <a
-                href={siteData.mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="underline decoration-white/40 underline-offset-[3px] hover:decoration-white"
-              >
-                {siteData.address.street}
-                <br />
-                {siteData.address.city}, {siteData.address.state}{" "}
-                {siteData.address.postalCode}
-              </a>
-            </p>
-            <p className="mt-2 text-[14px] font-semibold text-[#9FE9DD] max-[560px]:hidden">
-              {isEnglish ? "Free delivery" : "무료 배달"} · <span lang="ko">한국어</span> ·{" "}
-              <span lang="en">English</span>
-            </p>
-          </aside>
-        </div>
+        <figure className={`${styles.window} m-0 w-full bg-blue-dark`}>
+          <div className="relative aspect-[5/4] overflow-hidden md:aspect-[1/1.03]">
+            <Image
+              src={siteData.storefrontImage}
+              alt={isEnglish
+                ? "Fort Lee Pharmacy’s blue awning, red 약 window sign and entrance on Lemoine Avenue"
+                : "르무안 애비뉴 포트리 약국의 파란 차양, 빨간 약 간판, 출입문"}
+              fill
+              preload
+              sizes="(min-width: 1120px) 505px, (min-width: 768px) 46vw, calc(100vw - 40px)"
+              className="object-cover object-[50%_39%]"
+            />
+          </div>
+          <figcaption className="flex items-center justify-between gap-3 bg-blue px-4 py-2.5 text-sm font-semibold text-white sm:px-5">
+            <span>{siteData.name[language]}</span>
+            <span lang={otherLanguage} className="text-white/85">{siteData.name[otherLanguage]}</span>
+          </figcaption>
+        </figure>
       </div>
-
-      <StreetIllustration
-        variant="hero"
-        status={status.state}
-        label={
-          isEnglish
-            ? "Illustration of the storefront row on Lemoine Avenue, with Fort Lee Pharmacy and its glowing red 약 sign in the middle"
-            : "르무안 애비뉴의 상점가 그림. 가운데에 빨간 '약' 간판이 빛나는 포트리 약국"
-        }
-      />
     </section>
   )
 }
