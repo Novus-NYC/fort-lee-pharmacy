@@ -122,17 +122,18 @@ export default function ReviewsSection() {
   if (reviews.length === 0) return null
 
   return (
-    <section aria-labelledby="reviews-heading" className="bg-cream py-[88px] max-[860px]:py-[68px]">
+    <section aria-labelledby="reviews-heading" className="bg-ink py-[72px] text-white max-[860px]:py-[56px]">
       <div className="mx-auto max-w-content px-5">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div>
             <SectionHeading
               id="reviews-heading"
+              className="[&>p]:text-[#AFC2FF]"
               label={{ en: "Reviews", ko: "고객 후기" }}
               title={{ en: "Filled by your neighbors", ko: "이웃들이 남긴 후기" }}
             />
             {googleRating && (
-              <p className="mt-3 text-[15px] text-muted">
+              <p className="mt-3 text-[15px] text-white/85">
                 {isEnglish
                   ? `Google rating: ${googleRating.rating} from ${googleRating.count} reviews`
                   : `구글 평점 ${googleRating.rating} · 후기 ${googleRating.count}개`}
@@ -143,7 +144,7 @@ export default function ReviewsSection() {
             href={siteData.mapUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-ink px-6 font-bold text-ink no-underline hover:bg-ink hover:text-white"
+            className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-white px-6 font-bold text-white no-underline hover:bg-white hover:text-ink"
           >
             {isEnglish ? "Read our reviews on Google" : "구글 후기 보기"}
             <span aria-hidden="true">↗</span>
@@ -156,7 +157,7 @@ export default function ReviewsSection() {
               as="li"
               key={`${review.author}-${review.date.en}`}
               index={index}
-              className="flex min-w-0 flex-col overflow-hidden rounded-md border-[1.5px] border-ink bg-white"
+              className="flex min-w-0 flex-col overflow-hidden rounded-md border-[1.5px] border-ink bg-white text-ink"
             >
               <ReviewLabel review={review} language={language} id={`review-${index}-translation`} />
             </Reveal>

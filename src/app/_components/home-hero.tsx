@@ -28,7 +28,7 @@ export default function HomeHero() {
   return (
     <section
       aria-labelledby="home-hero-heading"
-      className="relative isolate overflow-hidden pt-16 max-[560px]:pt-11"
+      className="relative isolate overflow-hidden pt-16 max-[560px]:pt-9"
     >
       {/* A still morning sky (no looping animation). */}
       <div
@@ -36,7 +36,7 @@ export default function HomeHero() {
         className="absolute inset-0 -z-10 bg-[radial-gradient(34%_38%_at_22%_28%,#C9D8FF,transparent_70%),radial-gradient(30%_34%_at_80%_22%,#BFF3EC99,transparent_70%),radial-gradient(34%_40%_at_64%_70%,#FFD4DC66,transparent_72%),linear-gradient(180deg,#E3EAF9_0%,#EEF0F4_50%,#F3EFE6_78%)]"
       />
 
-      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-12 px-5 pb-10 max-[980px]:grid-cols-1 max-[980px]:gap-8">
+      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-12 px-5 pb-10 max-[760px]:grid-cols-1 max-[980px]:gap-8 max-[560px]:gap-5 max-[560px]:pb-6">
         <div className="min-w-0 pt-2 max-[980px]:pt-0">
           <h1
             id="home-hero-heading"
@@ -55,47 +55,57 @@ export default function HomeHero() {
           >
             {headline[otherLanguage]}
           </p>
-          <p className="my-6 max-w-[52ch] text-[19px]">
+          <p className="my-6 max-w-[52ch] text-[19px] max-[560px]:my-4 max-[560px]:text-[17px]">
             {isEnglish
-              ? "Prescriptions, walk-in vaccines and medical supplies, with Korean and English service at the counter and on the phone."
-              : "처방전, 예약 없는 예방접종, 의료용품까지. 매장과 전화에서 한국어와 영어로 도와드립니다."}
+              ? "Prescriptions, walk-in vaccines and medical supplies. We speak Korean and English."
+              : "처방전, 예약 없는 예방접종, 의료용품까지. 한국어와 영어로 도와드립니다."}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div id="hero-actions" className="flex flex-wrap gap-3 max-[560px]:grid max-[560px]:grid-cols-2">
             <a
               href={siteData.phone.href}
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-action-edge bg-action px-6 text-[16px] font-bold text-ink no-underline hover:bg-action-hover max-[560px]:flex-[1_1_100%]"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-action-edge bg-action px-6 text-[16px] font-bold text-ink no-underline hover:bg-action-hover max-[560px]:px-2"
             >
               <PhoneIcon />
-              {isEnglish ? "Call the pharmacy" : "전화하기"}
+              {isEnglish ? (
+                <>
+                  <span className="max-[560px]:hidden">Call the pharmacy</span>
+                  <span className="hidden max-[560px]:inline">Call</span>
+                </>
+              ) : "전화하기"}
             </a>
             <a
               href={siteData.mapUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-ink px-6 text-[16px] font-bold text-ink no-underline hover:bg-ink hover:text-white max-[560px]:flex-[1_1_100%]"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border-2 border-ink px-6 text-[16px] font-bold text-ink no-underline hover:bg-ink hover:text-white max-[560px]:px-2"
             >
               <PinIcon />
-              {isEnglish ? "Get directions" : "길찾기"}
+              {isEnglish ? (
+                <>
+                  <span className="max-[560px]:hidden">Get directions</span>
+                  <span className="hidden max-[560px]:inline">Directions</span>
+                </>
+              ) : "길찾기"}
             </a>
           </div>
         </div>
 
         {/* The hours sign hangs from the awning on two chains, with a soft
             offset block behind it. On narrow screens it sits in the flow. */}
-        <div className="relative -mt-16 pr-[18px] pt-24 max-[980px]:mt-0 max-[980px]:max-w-[460px] max-[980px]:pt-0 max-[560px]:pr-2.5">
+        <div className="relative -mt-16 pr-[18px] pt-24 max-[760px]:mt-0 max-[760px]:max-w-[460px] max-[760px]:pt-0 max-[560px]:pr-2.5">
           <span
             aria-hidden="true"
-            className="absolute bottom-[-18px] left-[18px] right-0 top-[114px] rounded-[10px] bg-blue-soft max-[980px]:top-[18px] max-[560px]:bottom-[-10px] max-[560px]:left-2.5 max-[560px]:top-2.5"
+            className="absolute bottom-[-18px] left-[18px] right-0 top-[114px] rounded-[10px] bg-blue-soft max-[760px]:top-[18px] max-[560px]:bottom-[-10px] max-[560px]:left-2.5 max-[560px]:top-2.5"
           />
           <aside
             aria-label={isEnglish ? "Hours and location" : "영업시간과 위치"}
-            className="relative rounded-[10px] border-[6px] border-[#1A2440] bg-[#0B1226] px-6 pb-5 pt-6 text-[#E8ECF7] shadow-[0_22px_44px_rgba(10,18,48,0.22)] max-[560px]:px-[18px] max-[560px]:pb-4 max-[560px]:pt-[18px]"
+            className="relative rounded-[10px] border-[6px] border-[#1A2440] bg-[#0B1226] px-6 pb-5 pt-6 text-[#E8ECF7] min-[761px]:max-[980px]:px-4 shadow-[0_22px_44px_rgba(10,18,48,0.22)] max-[560px]:px-[18px] max-[560px]:pb-4 max-[560px]:pt-3.5"
           >
             {["left-[24%]", "right-[24%]"].map((side) => (
               <span
                 key={side}
                 aria-hidden="true"
-                className={`absolute bottom-full mb-1.5 h-24 w-[3px] bg-[repeating-linear-gradient(180deg,#5B6275_0_7px,transparent_7px_10px)] max-[980px]:hidden ${side}`}
+                className={`absolute bottom-full mb-1.5 h-24 w-[3px] bg-[repeating-linear-gradient(180deg,#5B6275_0_7px,transparent_7px_10px)] max-[760px]:hidden ${side}`}
               />
             ))}
 
@@ -105,7 +115,7 @@ export default function HomeHero() {
             >
               <span
                 className={`leading-[0.9] tracking-[0.08em] ${
-                  isEnglish ? "text-[54px] font-black max-[560px]:text-[40px]" : "text-[40px] font-bold max-[560px]:text-[32px]"
+                  isEnglish ? "text-[54px] font-black max-[560px]:text-[36px]" : "text-[40px] font-bold max-[560px]:text-[32px]"
                 } ${
                   status.state === "open"
                     ? "text-[#C8FFDE] [text-shadow:0_0_6px_#3DF0DC,0_0_18px_#3DF0DC99]"

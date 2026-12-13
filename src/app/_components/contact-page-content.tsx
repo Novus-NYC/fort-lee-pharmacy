@@ -70,7 +70,7 @@ export default function ContactPageContent() {
       </PageHero>
 
       {/* Contact us: details next to the form. */}
-      <section aria-label={isEnglish ? "Contact details and message form" : "연락처와 메시지"} className="bg-paper py-[88px] max-[860px]:py-16">
+      <section aria-label={isEnglish ? "Contact details and message form" : "연락처와 메시지"} className="bg-paper py-16 max-[860px]:py-11">
         <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] items-start gap-14 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-10">
           <div className="min-w-0">
             {/* Lined up with the form's title on desktop. */}
@@ -130,7 +130,7 @@ export default function ContactPageContent() {
       </section>
 
       {/* Come visit: how to find us, then the door, the hours and the map. */}
-      <section aria-labelledby="find-heading" className="bg-cream py-[88px] max-[860px]:py-16">
+      <section aria-labelledby="find-heading" className="bg-cream py-16 max-[860px]:py-11">
         <div className="mx-auto max-w-content px-5">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div className="min-w-0">
@@ -181,7 +181,7 @@ export default function ContactPageContent() {
         </div>
       </section>
 
-      <section aria-labelledby="faq-heading" className="bg-paper py-[88px] max-[860px]:py-16">
+      <section aria-labelledby="faq-heading" className="bg-paper py-16 max-[860px]:py-11">
         <div className="mx-auto grid max-w-content grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-14 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-8">
           <SectionHeading
             id="faq-heading"

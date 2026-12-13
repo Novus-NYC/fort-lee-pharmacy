@@ -47,6 +47,7 @@ export default function Navbar() {
   const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null)
   const menuOpen = menuOpenedOn === pathname
   const [scrolled, setScrolled] = useState(false)
+  const [homeActionsVisible, setHomeActionsVisible] = useState(true)
 
   const toggleButtonRef = useRef<HTMLButtonElement>(null)
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null)
@@ -60,6 +61,20 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+
+  useEffect(() => {
+    if (pathname !== "/") return
+
+    const actions = document.getElementById("hero-actions")
+    if (!actions) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setHomeActionsVisible(entry.isIntersecting || entry.boundingClientRect.top > 80),
+      { rootMargin: "-80px 0px 0px 0px" },
+    )
+    observer.observe(actions)
+    return () => observer.disconnect()
+  }, [pathname])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -216,7 +231,7 @@ export default function Navbar() {
       </header>
 
       {/* Phone bottom bar: Call and Directions always one tap away. */}
-      {!menuOpen && (
+      {!menuOpen && (pathname !== "/" || !homeActionsVisible) && (
         <nav
           aria-label={text.quickActions}
           className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2.5 border-t border-line bg-cream px-4 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pt-2.5 min-[561px]:hidden"
