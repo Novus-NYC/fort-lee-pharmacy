@@ -181,12 +181,18 @@ a {
 [data-reveal] {
   transition:
     opacity 300ms ease-out,
-    transform 300ms ease-out;
+    transform 360ms cubic-bezier(.2, .65, .3, 1);
 }
 
 [data-reveal="pending"] {
-  opacity: 0.4;
-  transform: translateY(8px);
+  opacity: 0.78;
+  transform: translateY(10px);
+}
+
+[data-reveal="pending"]:is(:target, :focus-within) {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

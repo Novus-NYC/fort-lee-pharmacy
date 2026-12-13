@@ -29,56 +29,38 @@ export default function AboutPageContent() {
         label={{ en: "About", ko: "소개" }}
         title={{ en: "A Fort Lee pharmacy that speaks your language", ko: "우리말이 통하는 포트리 동네 약국" }}
         lead={{
-          en: "Fort Lee Pharmacy & Surgicals is a neighborhood pharmacy on Lemoine Avenue, serving families in Korean and English.",
-          ko: "포트리 약국은 르무안 애비뉴에서 한국어와 영어로 이웃 가족과 함께하는 동네 약국입니다.",
+          en: "Neighbors come in for prescriptions, walk-in vaccines, medical supplies and everyday care. We’re here to answer your questions in Korean or English.",
+          ko: "이웃분들이 처방약, 예약 없는 예방접종, 의료용품, 생활 건강용품을 찾아 들르십니다. 궁금한 것은 한국어나 영어로 물어보세요.",
         }}
-      />
-
-      <section aria-labelledby="story-heading" className="bg-cream py-[88px] max-[860px]:py-16">
-        <div className="mx-auto grid max-w-content grid-cols-[auto_minmax(0,1fr)] items-center gap-20 px-5 max-[860px]:grid-cols-1 max-[860px]:gap-10">
-          {/* The real storefront, with a soft offset block behind it. */}
-          <Reveal className="relative mb-[18px] mr-[18px] w-[240px] before:absolute before:inset-[18px_-18px_-18px_18px] before:rounded-md before:bg-blue-soft before:content-[''] max-[560px]:w-[200px]">
-            <Image
-              src={siteData.storefrontImage}
-              alt={
-                isEnglish
-                  ? "Fort Lee Pharmacy’s storefront on Lemoine Avenue, under the blue Pharmacy awning"
-                  : "르무안 애비뉴, 파란 PHARMACY 차양 아래의 포트리 약국 외관"
-              }
-              width={727}
-              height={1020}
-              sizes="240px"
-              className="relative h-auto w-full rounded-md"
-            />
-          </Reveal>
-
-          <div className="min-w-0">
-            <SectionHeading
-              id="story-heading"
-              label={{ en: "The pharmacy", ko: "약국 소개" }}
-              title={{ en: "On Lemoine Avenue", ko: "르무안 애비뉴에서" }}
-            />
-            <p className="mt-[18px] max-w-[56ch]">
-              {isEnglish
-                ? "Fort Lee Pharmacy & Surgicals is under the blue Pharmacy awning on Lemoine Avenue. Look for the red 약 sign in the window."
-                : "포트리 약국은 르무안 애비뉴의 파란 ‘PHARMACY’ 차양 아래에 있습니다. 창문의 빨간 ‘약’ 간판을 찾으세요."}
-            </p>
-            <p className="mt-3.5 max-w-[56ch]">
-              {isEnglish
-                ? "Neighbors come in for prescriptions, walk-in vaccines, medical supplies and everyday care. Ask the pharmacist anything, in Korean or English."
-                : "이웃분들이 처방약, 예약 없는 예방접종, 의료용품, 생활 건강용품을 찾아 들르십니다. 궁금한 것은 무엇이든 한국어나 영어로 약사에게 물어보세요."}
-            </p>
-            {siteData.aboutStory && <p className="mt-3.5 max-w-[56ch]">{siteData.aboutStory[language]}</p>}
-            <Link
-              href="/pages/services"
-              className="mt-[22px] inline-flex min-h-11 items-center gap-2 font-bold text-blue underline-offset-4 hover:underline"
-            >
-              {isEnglish ? "See what we offer" : "서비스 보기"}
-              <ArrowRightIcon />
-            </Link>
-          </div>
-        </div>
-      </section>
+        aside={
+          <figure className="m-0 border-b border-line">
+            <div className="relative aspect-[4/3]">
+              <Image
+                src={siteData.storefrontImage}
+                alt={isEnglish
+                  ? "The red 약 window sign and blue awning at Fort Lee Pharmacy"
+                  : "포트리 약국의 빨간 약 창문 간판과 파란 차양"}
+                fill
+                preload
+                sizes="(min-width: 1120px) 400px, (min-width: 768px) 40vw, calc(100vw - 40px)"
+                className="object-cover object-[50%_33%]"
+              />
+            </div>
+            <figcaption className="py-2.5 text-sm font-semibold text-muted">
+              {siteData.address.street}, {siteData.address.city}
+            </figcaption>
+          </figure>
+        }
+      >
+        {siteData.aboutStory && <p className="mt-3.5 max-w-[56ch]">{siteData.aboutStory[language]}</p>}
+        <Link
+          href="/pages/services"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-blue underline underline-offset-4 hover:text-brand"
+        >
+          {isEnglish ? "See what we offer" : "서비스 보기"}
+          <ArrowRightIcon />
+        </Link>
+      </PageHero>
 
       {/* Quick facts on one blue bar. */}
       <section aria-label={isEnglish ? "Quick facts" : "한눈에 보기"} className="bg-blue py-[26px] text-white">

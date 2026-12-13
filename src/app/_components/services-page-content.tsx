@@ -38,6 +38,8 @@ function serviceById(id: string): Service {
   return service
 }
 
+const primaryServices = ["vaccines", "prescriptions", "free-delivery"].map(serviceById)
+
 type ShelfItem = { id: string; name: BilingualText; description: BilingualText }
 
 /*
@@ -92,7 +94,7 @@ function ServiceCard({ id, index, children }: { id: ServiceSpotName; index: numb
       as="article"
       id={id}
       index={index}
-      className="flex min-w-0 flex-col rounded-lg border border-line bg-paper p-[26px] max-[560px]:p-5"
+      className="flex min-w-0 flex-col rounded-lg border border-line bg-paper p-[26px] target:border-blue max-[560px]:p-5"
     >
       <ServiceSpot name={id} className="mb-5 max-w-[220px]" />
       <span lang={otherLanguage} className="text-[15px] font-bold text-blue-dark">
@@ -124,12 +126,27 @@ export default function ServicesPageContent() {
     <>
       <PageHero
         id="services-heading"
+        tone="ink"
         label={{ en: "Services", ko: "서비스" }}
-        title={{ en: "What we can do for you", ko: "저희가 도와드릴 수 있는 것들" }}
+        title={{ en: "Care at the counter, or at your door", ko: "약국에서도, 집에서도" }}
         lead={{
           en: "Questions about any of these? Ask the pharmacist, in Korean or English.",
           ko: "궁금한 점은 약사에게 물어보세요. 한국어와 영어 모두 가능합니다.",
         }}
+        aside={
+          <nav aria-label={isEnglish ? "Jump to a service" : "서비스 바로가기"} className="border-b border-white/25">
+            {primaryServices.map((service) => (
+              <a
+                key={service.id}
+                href={`#${service.id}`}
+                className="group flex min-h-12 items-center justify-between gap-4 border-t border-white/25 py-2 font-bold no-underline hover:text-action focus-visible:text-action"
+              >
+                {service.name[language]}
+                <ArrowRightIcon className="h-5 w-5 rotate-90 motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5 motion-safe:group-focus-visible:translate-y-0.5" />
+              </a>
+            ))}
+          </nav>
+        }
       />
 
       {/* The three main services, side by side. */}

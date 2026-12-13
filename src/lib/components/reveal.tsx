@@ -14,7 +14,7 @@ type RevealProps = {
 }
 
 /*
- * Restrained scroll reveal: a short fade from 0.4 opacity and a small rise.
+ * Restrained scroll reveal: a short fade from partial opacity and a small rise.
  *
  * - Server HTML has no reveal state, so content is fully visible without JS.
  * - After mount, only elements still below the fold are dimmed ("pending").
@@ -32,7 +32,7 @@ export default function Reveal({
 
   useEffect(() => {
     const element = ref.current
-    if (!element) return
+    if (!element || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     const isAlreadyVisible =
       element.getBoundingClientRect().top < window.innerHeight * 0.9

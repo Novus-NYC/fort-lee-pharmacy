@@ -38,7 +38,7 @@ export default function VisitSection() {
               <span aria-hidden="true">↗</span>
             </a>
             <Link
-              href="/pages/contact#reach-heading"
+              href="/pages/contact#contact-message"
               className="inline-flex min-h-11 items-center gap-1.5 font-bold text-blue-dark underline-offset-4 hover:underline"
             >
               {isEnglish ? "Send us a message" : "메시지 보내기"}

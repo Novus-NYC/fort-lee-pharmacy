@@ -9,12 +9,6 @@ import { useId } from "react"
  */
 
 type StreetIllustrationProps = {
-  /**
-   * "hero": the whole row, full width (homepage).
-   * "storefront": cropped to just the pharmacy; the parent sets its height
-   * and the width follows (inner page heroes).
-   */
-  variant?: "hero" | "storefront"
   /** The window neon dims when the pharmacy is closed. */
   status: "open" | "closed" | "unknown"
   /** Accessible description, in the current language. */
@@ -117,7 +111,6 @@ function StreetLamp({ x }: { x: number }) {
 }
 
 export default function StreetIllustration({
-  variant = "hero",
   status,
   label,
 }: StreetIllustrationProps) {
@@ -126,20 +119,14 @@ export default function StreetIllustration({
   const glow = `glow-${id}`
   const light = `light-${id}`
   const neonOpacity = status === "closed" ? 0.28 : 1
-  const isHero = variant === "hero"
 
   return (
     <svg
-      // The storefront crop keeps the pharmacy bay (x 396 to 804).
-      viewBox={isHero ? "0 -14 1200 334" : "396 -14 408 334"}
-      preserveAspectRatio={isHero ? "xMidYMax slice" : "xMidYMax meet"}
+      viewBox="0 -14 1200 334"
+      preserveAspectRatio="xMidYMax slice"
       role="img"
       aria-label={label}
-      className={`block ${
-        isHero
-          ? "w-full aspect-[1200/334] max-[760px]:aspect-auto max-[760px]:h-[240px] max-[560px]:h-[200px]"
-          : "h-full w-auto"
-      }`}
+      className="block aspect-[1200/334] w-full max-[760px]:aspect-auto max-[760px]:h-[240px] max-[560px]:h-[200px]"
     >
       <defs>
         <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
@@ -189,7 +176,7 @@ export default function StreetIllustration({
         {/* Window glow on the sidewalk, then the neon window itself. */}
         <ellipse cx={540} cy={292} rx={190} ry={58} fill={`url(#${light})`} opacity={neonOpacity} />
         <rect x={428} y={220} width={146} height={66} fill={color.night} />
-        <g opacity={neonOpacity} style={{ transition: "opacity 300ms ease-out" }}>
+        <g opacity={neonOpacity} className="motion-safe:transition-opacity motion-safe:duration-300">
           <rect x={431} y={223} width={140} height={60} fill="none" stroke="#C8FF9A" strokeWidth={1.5} opacity={0.75} filter={`url(#${glow})`} />
           <rect x={448} y={229} width={44} height={46} rx={2} fill="#fff" opacity={0.92} />
           <text x={470} y={265} fontSize={34} fontWeight={800} fill="#D4343F" textAnchor="middle" style={{ fontFamily: "var(--font-korean)" }}>

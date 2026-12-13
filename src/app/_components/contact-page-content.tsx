@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import ContactForm from "@/lib/components/contact-form"
+import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import HoursCard from "@/lib/components/hours-card"
 import PageHero from "@/lib/components/page-hero"
 import Reveal from "@/lib/components/reveal"
@@ -51,22 +52,35 @@ export default function ContactPageContent() {
     <>
       <PageHero
         id="contact-heading"
+        tone="wash"
         label={{ en: "Contact", ko: "문의" }}
         title={{ en: "Visit, call or write", ko: "방문, 전화, 메시지 모두 좋아요" }}
         lead={{ en: "We answer in Korean and English.", ko: "한국어와 영어로 답해 드립니다." }}
+        aside={
+          <div className="border-l-[3px] border-brand py-1 pl-4 sm:pl-5">
+            <p className="text-[15px] font-bold text-blue-dark">
+              {isEnglish ? "Call the pharmacy" : "약국 전화"}
+            </p>
+            <a
+              href={siteData.phone.href}
+              className="mt-1 inline-block text-[clamp(38px,5.4vw,60px)] font-black leading-none tabular-nums text-ink no-underline hover:text-brand"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {siteData.phone.display}
+            </a>
+          </div>
+        }
       >
-        <p className="mt-6">
-          <span className="block text-[14px] font-bold uppercase tracking-[0.1em] text-blue">
-            {isEnglish ? "Call the pharmacy" : "약국 전화"}
-          </span>
-          <a
-            href={siteData.phone.href}
-            className="mt-1 inline-block text-[clamp(44px,5.4vw,64px)] font-black leading-none text-blue no-underline hover:text-brand"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {siteData.phone.display}
+        <div className="mt-4 flex flex-wrap gap-x-5">
+          <a href="#find-heading" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-blue-dark underline underline-offset-4 hover:text-brand">
+            {isEnglish ? "Hours and directions" : "영업시간 및 오시는 길"}
+            <ArrowRightIcon className="h-[18px] w-[18px] rotate-90" />
           </a>
-        </p>
+          <a href="#contact-message" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-blue-dark underline underline-offset-4 hover:text-brand">
+            {isEnglish ? "Send a message" : "메시지 보내기"}
+            <ArrowRightIcon className="h-[18px] w-[18px] rotate-90" />
+          </a>
+        </div>
       </PageHero>
 
       {/* Contact us: details next to the form. */}
@@ -123,7 +137,7 @@ export default function ContactPageContent() {
             </dl>
           </div>
 
-          <Reveal className="rounded-[10px] border border-line bg-cream p-[30px] max-[560px]:p-5">
+          <Reveal id="contact-message" className="rounded-[10px] border border-line bg-cream p-[30px] max-[560px]:p-5">
             <ContactForm headingAs="h2" />
           </Reveal>
         </div>
@@ -195,12 +209,8 @@ export default function ContactPageContent() {
                   {item.question[language]}
                   <span
                     aria-hidden="true"
-                    className="text-[26px] font-black leading-none text-brand"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    <span className="group-open:hidden">+</span>
-                    <span className="hidden group-open:inline">–</span>
-                  </span>
+                    className="relative h-4 w-4 shrink-0 text-brand before:absolute before:inset-x-0 before:top-[7px] before:h-0.5 before:bg-current after:absolute after:inset-y-0 after:left-[7px] after:w-0.5 after:bg-current group-open:after:rotate-90 motion-safe:after:transition-transform"
+                  />
                 </summary>
                 <p className="mb-[18px] max-w-[60ch] text-muted">{item.answer[language]}</p>
               </details>
