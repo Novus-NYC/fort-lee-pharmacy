@@ -27,7 +27,7 @@ export default function PageHero({ id, label, title, lead, tone = "paper", aside
 
   return (
     <section aria-labelledby={id} className={`border-b ${surface[tone]}`}>
-      <div className="mx-auto grid max-w-content items-center gap-7 px-5 py-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] md:gap-12 md:py-14 lg:gap-20 lg:py-16">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-7 px-5 py-9 sm:px-8 min-[821px]:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)] min-[821px]:gap-10 min-[821px]:py-14 lg:gap-16 lg:px-12 lg:py-16">
         <div className="min-w-0">
           <SectionHeading
             id={id}

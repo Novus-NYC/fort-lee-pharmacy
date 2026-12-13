@@ -1,7 +1,9 @@
 "use client"
 
 import Image from "next/image"
+import HeroArtwork from "@/lib/components/hero-art/hero-artwork"
 import ContactForm from "@/lib/components/contact-form"
+import PhoneIcon from "@/lib/components/icons/phone-icon"
 import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import HoursCard from "@/lib/components/hours-card"
 import PageHero from "@/lib/components/page-hero"
@@ -54,23 +56,18 @@ export default function ContactPageContent() {
         id="contact-heading"
         tone="wash"
         label={{ en: "Contact", ko: "문의" }}
-        title={{ en: "Visit, call or write", ko: "방문, 전화, 메시지 모두 좋아요" }}
+        title={{ en: "See you on Lemoine Avenue.", ko: "르무안 애비뉴에서 만나요." }}
         lead={{ en: "We answer in Korean and English.", ko: "한국어와 영어로 답해 드립니다." }}
-        aside={
-          <div className="border-l-[3px] border-brand py-1 pl-4 sm:pl-5">
-            <p className="text-[15px] font-bold text-blue-dark">
-              {isEnglish ? "Call the pharmacy" : "약국 전화"}
-            </p>
-            <a
-              href={siteData.phone.href}
-              className="mt-1 inline-block text-[clamp(38px,5.4vw,60px)] font-black leading-none tabular-nums text-ink no-underline hover:text-brand"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {siteData.phone.display}
-            </a>
-          </div>
-        }
+        aside={<HeroArtwork scene="beacon" />}
       >
+        <a
+          href={siteData.phone.href}
+          aria-label={`${isEnglish ? "Call the pharmacy" : "약국 전화"} ${siteData.phone.display}`}
+          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-[4px] border-2 border-action-edge bg-action px-4 font-bold text-ink no-underline hover:bg-action-hover"
+        >
+          <PhoneIcon />
+          {siteData.phone.display}
+        </a>
         <div className="mt-4 flex flex-wrap gap-x-5">
           <a href="#find-heading" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-blue-dark underline underline-offset-4 hover:text-brand">
             {isEnglish ? "Hours and directions" : "영업시간 및 오시는 길"}

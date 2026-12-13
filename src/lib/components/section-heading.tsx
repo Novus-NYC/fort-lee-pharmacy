@@ -36,7 +36,7 @@ export default function SectionHeading({
         id={id}
         className={
           Heading === "h1"
-            ? "max-w-[18ch] text-[clamp(42px,6vw,72px)]"
+            ? "text-[clamp(38px,5.3vw,69px)]"
             : "text-[clamp(36px,4.6vw,56px)]"
         }
       >

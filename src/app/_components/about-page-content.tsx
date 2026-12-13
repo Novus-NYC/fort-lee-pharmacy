@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
+import HeroArtwork from "@/lib/components/hero-art/hero-artwork"
 import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import HoursCard from "@/lib/components/hours-card"
 import PageHero from "@/lib/components/page-hero"
@@ -27,30 +27,12 @@ export default function AboutPageContent() {
       <PageHero
         id="about-heading"
         label={{ en: "About", ko: "소개" }}
-        title={{ en: "A Fort Lee pharmacy that speaks your language", ko: "우리말이 통하는 포트리 동네 약국" }}
+        title={{ en: "A neighborhood pharmacy in Fort Lee.", ko: "포트리 이웃의 동네 약국." }}
         lead={{
           en: "Neighbors come in for prescriptions, walk-in vaccines, medical supplies and everyday care. We’re here to answer your questions in Korean or English.",
           ko: "이웃분들이 처방약, 예약 없는 예방접종, 의료용품, 생활 건강용품을 찾아 들르십니다. 궁금한 것은 한국어나 영어로 물어보세요.",
         }}
-        aside={
-          <figure className="m-0 border-b border-line">
-            <div className="relative aspect-[4/3]">
-              <Image
-                src={siteData.storefrontImage}
-                alt={isEnglish
-                  ? "The red 약 window sign and blue awning at Fort Lee Pharmacy"
-                  : "포트리 약국의 빨간 약 창문 간판과 파란 차양"}
-                fill
-                preload
-                sizes="(min-width: 1120px) 400px, (min-width: 768px) 40vw, calc(100vw - 40px)"
-                className="object-cover object-[50%_33%]"
-              />
-            </div>
-            <figcaption className="py-2.5 text-sm font-semibold text-muted">
-              {siteData.address.street}, {siteData.address.city}
-            </figcaption>
-          </figure>
-        }
+        aside={<HeroArtwork scene="counter" />}
       >
         {siteData.aboutStory && <p className="mt-3.5 max-w-[56ch]">{siteData.aboutStory[language]}</p>}
         <Link

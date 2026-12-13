@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import HeroArtwork from "@/lib/components/hero-art/hero-artwork"
 import ArrowRightIcon from "@/lib/components/icons/arrow-right-icon"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
 import ServiceSpot, { type ServiceSpotName } from "@/lib/components/illustrations/service-spots"
@@ -128,26 +129,26 @@ export default function ServicesPageContent() {
         id="services-heading"
         tone="ink"
         label={{ en: "Services", ko: "서비스" }}
-        title={{ en: "Care at the counter, or at your door", ko: "약국에서도, 집에서도" }}
+        title={{ en: "From the counter to your door.", ko: "약국에서 집 앞까지." }}
         lead={{
           en: "Questions about any of these? Ask the pharmacist, in Korean or English.",
           ko: "궁금한 점은 약사에게 물어보세요. 한국어와 영어 모두 가능합니다.",
         }}
-        aside={
-          <nav aria-label={isEnglish ? "Jump to a service" : "서비스 바로가기"} className="border-b border-white/25">
-            {primaryServices.map((service) => (
-              <a
-                key={service.id}
-                href={`#${service.id}`}
-                className="group flex min-h-12 items-center justify-between gap-4 border-t border-white/25 py-2 font-bold no-underline hover:text-action focus-visible:text-action"
-              >
-                {service.name[language]}
-                <ArrowRightIcon className="h-5 w-5 rotate-90 motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5 motion-safe:group-focus-visible:translate-y-0.5" />
-              </a>
-            ))}
-          </nav>
-        }
-      />
+        aside={<HeroArtwork scene="foil" />}
+      >
+        <nav aria-label={isEnglish ? "Jump to a service" : "서비스 바로가기"} className="mt-4 flex flex-wrap gap-x-5">
+          {primaryServices.map((service) => (
+            <a
+              key={service.id}
+              href={`#${service.id}`}
+              className="group inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4 hover:text-action focus-visible:text-action"
+            >
+              {service.name[language]}
+              <ArrowRightIcon className="h-4 w-4 rotate-90 motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5 motion-safe:group-focus-visible:translate-y-0.5" />
+            </a>
+          ))}
+        </nav>
+      </PageHero>
 
       {/* The three main services, side by side. */}
       <section aria-label={isEnglish ? "Main services" : "주요 서비스"} className="bg-cream py-[72px] max-[860px]:py-14">
