@@ -18,7 +18,7 @@ const config: Config = {
         cream: "#FFFDF9",
         line: "#D9D2C3",
         muted: "#4D5571",
-        blue: { DEFAULT: "#1E3FA8", dark: "#17338F", soft: "#CDD9F6" },
+        blue: { DEFAULT: "#1E3FA8", dark: "#17338F", soft: "#CDD9F6", wash: "#EAF0FC" },
         brand: "#9B3B35",
         action: { DEFAULT: "#FFD23F", hover: "#F2C21B", edge: "#D9A900" },
         alert: "#A3271F",

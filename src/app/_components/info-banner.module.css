@@ -1,0 +1,82 @@
+/* The ordered list is the route. The decoration completes by default,
+   including on browsers without scroll-driven animations. */
+.track,
+.leg {
+  background: var(--color-red);
+}
+
+.parcel {
+  right: 0;
+  transform: translateX(50%);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .route {
+      view-timeline: --transfer-route block;
+    }
+
+    .track {
+      container-type: inline-size;
+      background: repeating-linear-gradient(90deg, #a6acc0 0 6px, transparent 6px 11px);
+    }
+
+    .leg {
+      background: repeating-linear-gradient(180deg, #a6acc0 0 5px, transparent 5px 9px);
+    }
+
+    .track::after,
+    .leg::after {
+      position: absolute;
+      inset: 0;
+      background: var(--color-red);
+      content: "";
+    }
+
+    .track::after,
+    .parcel {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --transfer-route;
+      animation-range: entry 5% cover 46%;
+    }
+
+    .track::after {
+      animation-name: transfer-across;
+      transform-origin: left;
+    }
+
+    .parcel {
+      right: auto;
+      left: 0;
+      animation-name: transfer-carry;
+    }
+
+    .leg {
+      view-timeline: --transfer-leg block;
+    }
+
+    .leg::after {
+      animation: transfer-down 1ms linear both;
+      animation-timeline: --transfer-leg;
+      animation-range: entry 20% cover 55%;
+      transform-origin: top;
+    }
+  }
+}
+
+@keyframes transfer-across {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes transfer-down {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes transfer-carry {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(calc(100cqw - 50%)); }
+}

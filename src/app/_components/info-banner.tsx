@@ -1,11 +1,10 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import PhoneIcon from "@/lib/components/icons/phone-icon"
-import Reveal from "@/lib/components/reveal"
 import SectionHeading from "@/lib/components/section-heading"
 import { useLanguage } from "@/lib/language-context"
 import { siteData } from "@/lib/site-data"
+import styles from "./info-banner.module.css"
 
 const steps = [
   {
@@ -94,147 +93,66 @@ function Bag() {
   )
 }
 
-/*
- * "Switching pharmacies is easy": a bag of medicine travels from your old
- * pharmacy, through ours, to your home as you scroll. Every step stays fully
- * readable; only the route and the step numbers fill in.
- */
+const stops = [OldPharmacy, OurPharmacy, HomeStop]
+
 export default function InfoBanner() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
-  const sectionRef = useRef<HTMLElement>(null)
-  const [reached, setReached] = useState(0)
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let frame: number | null = null
-
-    // Progress (0 to 1) is written straight to a CSS variable, so scrolling
-    // never re-renders the section; state only changes when a step is reached.
-    const update = () => {
-      frame = null
-      const rect = section.getBoundingClientRect()
-      const progress = reducedMotion.matches
-        ? 1
-        : Math.min(1, Math.max(0, (window.innerHeight * 0.85 - rect.top) / (rect.height * 0.75)))
-      section.style.setProperty("--progress", progress.toFixed(3))
-      setReached(progress >= 0.98 ? 3 : progress >= 0.48 ? 2 : progress > 0 ? 1 : 0)
-    }
-    const schedule = () => {
-      if (frame === null) frame = window.requestAnimationFrame(update)
-    }
-
-    schedule()
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-    reducedMotion.addEventListener("change", schedule)
-    return () => {
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-      reducedMotion.removeEventListener("change", schedule)
-      if (frame !== null) window.cancelAnimationFrame(frame)
-    }
-  }, [])
-
-  const stops = [
-    { art: <OldPharmacy />, label: { en: "Your old pharmacy", ko: "기존 약국" } },
-    { art: <OurPharmacy />, label: { en: "Fort Lee Pharmacy", ko: "포트리 약국" } },
-    { art: <HomeStop />, label: { en: "Home", ko: "집" } },
-  ]
 
   return (
-    <section
-      ref={sectionRef}
-      id="switch"
-      aria-labelledby="switch-heading"
-      className="bg-paper py-[88px] [--progress:0] max-[860px]:py-[68px]"
-    >
+    <section id="switch" aria-labelledby="switch-heading" className="border-y border-blue-soft bg-blue-wash py-12 md:py-[72px]">
       <div className="mx-auto max-w-content px-5">
         <SectionHeading
           id="switch-heading"
-          label={{ en: "New to us?", ko: "처음 오셨나요?" }}
+          label={{ en: "Transfer prescriptions", ko: "처방전 이전" }}
           title={{ en: "Switching pharmacies is easy", ko: "약국 옮기기, 어렵지 않아요" }}
-          className="mb-7"
         />
 
-        {/* The route. Each stop is centered over its step column (same gap as
-            the steps), and the line runs from the center of the first column
-            to the center of the last, with the bag moving along it. */}
-        <div aria-hidden="true" className="mb-8 [--gap:28px] max-[860px]:[--gap:12px]">
-          <div className="grid grid-cols-3 justify-items-center gap-[var(--gap)]">
-            {stops.map((stop) => (
-              <span key={stop.label.en} className="grid w-[120px] content-start justify-items-center gap-1.5 text-center max-[860px]:w-20">
-                {stop.art}
-                <small className="text-[14px] font-semibold text-muted max-[560px]:text-[13px] min-[861px]:whitespace-nowrap">
-                  {stop.label[language]}
-                </small>
-              </span>
-            ))}
-          </div>
-          <div className="relative ml-[calc((100%-2*var(--gap))/6)] mt-9 h-1 w-[calc((100%-2*var(--gap))*2/3+2*var(--gap))] bg-[repeating-linear-gradient(90deg,#C4BCAC_0_8px,transparent_8px_14px)]">
-            <i className="absolute inset-y-0 left-0 w-[calc(var(--progress)*100%)] rounded-sm bg-brand" />
-            {/* Stop markers: a small arrow on the line under each building,
-                pointing up at it; it turns brick red once the bag gets there. */}
-            {["left-0", "left-1/2", "left-full"].map((position, index) => (
-              <svg
-                key={position}
-                viewBox="0 0 14 10"
-                className={`absolute bottom-[calc(100%+3px)] h-2.5 w-3.5 -translate-x-1/2 transition-colors duration-300 motion-reduce:transition-none ${position} ${
-                  reached > index ? "fill-brand" : "fill-[#B9B1A1]"
-                }`}
-              >
-                <path d="M7 0l7 10H0z" />
-              </svg>
-            ))}
-            <span className="absolute left-[calc(var(--progress)*100%)] top-1/2 h-11 w-10 -translate-x-1/2 -translate-y-[62%]">
+        <div className={`${styles.route} relative mt-7 md:mt-9`}>
+          <div aria-hidden="true" className={`${styles.track} absolute inset-x-[16.6667%] top-[110px] hidden h-[2px] md:block`}>
+            <span className={`${styles.parcel} absolute top-[-40px] z-[1] h-8 w-7`}>
               <Bag />
             </span>
           </div>
+          <ol className="grid md:grid-cols-3">
+            {steps.map((step, index) => {
+              const Stop = stops[index]
+              return (
+                <li
+                  key={step.title.en}
+                  className="relative grid min-w-0 grid-cols-[28px_minmax(0,1fr)_52px] items-start gap-x-3 pb-7 last:pb-0 sm:grid-cols-[28px_minmax(0,1fr)_72px] md:flex md:flex-col md:items-center md:gap-0 md:px-4 md:pb-0 md:text-center"
+                >
+                  {index < steps.length - 1 && (
+                    <span aria-hidden="true" className={`${styles.leg} absolute -bottom-3.5 left-[13px] top-3.5 w-[2px] md:hidden`} />
+                  )}
+                  <span className="col-start-3 row-start-1 w-full md:h-[88px] md:w-[110px]">
+                    <Stop />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="relative col-start-1 row-start-1 grid h-7 w-7 place-items-center rounded-full border-2 border-brand bg-blue-wash text-[15px] font-bold leading-none text-brand md:mt-2"
+                  >
+                    {index + 1}
+                  </span>
+                  <div className="col-start-2 row-start-1 min-w-0 md:mt-4">
+                    <h3 className="text-[19px] md:text-[21px]">{step.title[language]}</h3>
+                    <p className="mt-1.5 max-w-[34ch] text-[16px] leading-relaxed text-muted">
+                      {step.text[language]}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
         </div>
 
-        {/* Left-aligned steps: the top line and number fill in as the bag
-            reaches each one. Every step stays fully readable. */}
-        <ol className="grid grid-cols-3 gap-[28px] max-[860px]:grid-cols-1 max-[860px]:gap-6">
-          {steps.map((step, index) => {
-            const isReached = reached > index
-            return (
-              <Reveal
-                as="li"
-                key={step.title.en}
-                index={index}
-                className={`min-w-0 border-t-2 pt-4 transition-colors duration-300 motion-reduce:transition-none ${
-                  isReached ? "border-brand" : "border-[#0A1230]/20"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`mb-2.5 grid h-9 w-9 place-items-center rounded-full border-2 border-brand text-[19px] font-black transition-colors duration-300 motion-reduce:transition-none ${
-                    isReached ? "bg-brand text-white" : "bg-paper text-brand"
-                  }`}
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {index + 1}
-                </span>
-                <h3 className="text-[21px]">{step.title[language]}</h3>
-                <p className="m-0 mt-1.5 max-w-[34ch] text-muted">{step.text[language]}</p>
-              </Reveal>
-            )
-          })}
-        </ol>
-
-        {/* What to have ready, with the call right beside it. */}
-        <div className="mt-10 flex items-center gap-x-8 gap-y-4 rounded-lg border border-line bg-cream px-[22px] py-[18px] max-[860px]:flex-col max-[860px]:items-start">
-          <div className="min-w-0 flex-1">
-            <b className="block">{isEnglish ? "Helpful to have when you call" : "전화하실 때 준비하면 좋아요"}</b>
-            <ul className="mt-1.5 flex flex-wrap gap-x-[22px] gap-y-1.5 text-muted max-[560px]:grid">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-blue-soft pt-5 md:mt-9 md:pt-6">
+          <div>
+            <p className="font-bold">{isEnglish ? "Helpful to have when you call" : "전화하실 때 준비하면 좋아요"}</p>
+            <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted max-[560px]:grid">
               {checklist.map((item) => (
                 <li key={item.en}>
-                  <span aria-hidden="true" className="font-bold text-brand">
-                    ✓{" "}
-                  </span>
+                  <span aria-hidden="true" className="mr-1 font-bold text-brand">✓</span>
                   {item[language]}
                 </li>
               ))}
@@ -242,7 +160,7 @@ export default function InfoBanner() {
           </div>
           <a
             href={siteData.phone.href}
-            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md border-2 border-action-edge bg-action px-5 font-bold text-ink no-underline hover:bg-action-hover"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md border-2 border-action-edge bg-action px-5 font-bold no-underline hover:bg-action-hover"
           >
             <PhoneIcon />
             {isEnglish ? "Call to switch" : "전화로 옮기기"}
